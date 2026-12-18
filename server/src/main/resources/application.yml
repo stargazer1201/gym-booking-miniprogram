@@ -20,6 +20,9 @@ spring:
 app:
   store:
     timezone: Asia/Shanghai
+  auth:
+    token-ttl-hours: ${AUTH_TOKEN_TTL_HOURS:168}
   wechat:
     app-id: ${WECHAT_APP_ID:}
     app-secret: ${WECHAT_APP_SECRET:}
+    jscode2session-url: ${WECHAT_JSCODE2SESSION_URL:https://api.weixin.qq.com/sns/jscode2session}

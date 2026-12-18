@@ -10,22 +10,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gymbooking.security.AuthContext;
-import com.gymbooking.security.AuthUser;
 import java.util.Map;
-import java.util.Set;
-import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("dev")
 class AdminSystemIntegrationTest {
 
     @Autowired
@@ -37,9 +36,23 @@ class AdminSystemIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    @AfterEach
-    void tearDown() {
-        AuthContext.clear();
+    private String adminToken;
+    private String memberToken;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        adminToken = loginAs("dev_admin_001");
+        memberToken = loginAs("dev_member_001");
+    }
+
+    private String loginAs(String openid) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/auth/dev-login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("openid", openid))))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString())
+                .path("data").path("token").asText();
     }
 
     @Test
@@ -66,22 +79,22 @@ class AdminSystemIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
 
-        AuthContext.set(new AuthUser(4L, "林晓明", Set.of("MEMBER"), 1L, null));
-        mockMvc.perform(get("/api/admin/system/configs"))
+        mockMvc.perform(get("/api/admin/system/configs")
+                        .header("Authorization", "Bearer " + memberToken))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
     @Test
     void adminShouldManageDictItemsStoreConfigsAndQueryAuditLogs() throws Exception {
-        AuthContext.set(new AuthUser(1L, "门店管理员", Set.of("ADMIN"), null, null));
-
         // 1. 查询字典类型与系统内置字典保护校验
-        mockMvc.perform(get("/api/admin/system/dicts/types"))
+        mockMvc.perform(get("/api/admin/system/dicts/types")
+                        .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray());
 
         mockMvc.perform(post("/api/admin/system/dicts/member_status/items")
+                        .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "itemCode", "CUSTOM_TEMP",
@@ -94,12 +107,14 @@ class AdminSystemIntegrationTest {
                 "SELECT id FROM sys_dict_item WHERE dict_code = 'member_status' AND item_code = 'ACTIVE'",
                 Long.class
         );
-        mockMvc.perform(delete("/api/admin/system/dicts/items/" + systemItemId))
+        mockMvc.perform(delete("/api/admin/system/dicts/items/" + systemItemId)
+                        .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isBadRequest());
 
         // 2. 业务分类字典项完整生命周期：新增 -> 修改 -> 停用 -> 删除
         String tempCode = "TEST_ROOM_" + (System.currentTimeMillis() % 100000);
         MvcResult createRes = mockMvc.perform(post("/api/admin/system/dicts/venue_type/items")
+                        .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "itemCode", tempCode,
@@ -118,6 +133,7 @@ class AdminSystemIntegrationTest {
 
         try {
             mockMvc.perform(put("/api/admin/system/dicts/items/" + createdId)
+                            .header("Authorization", "Bearer " + adminToken)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(Map.of(
                                     "itemLabel", "测试康复拉伸室",
@@ -133,11 +149,13 @@ class AdminSystemIntegrationTest {
                     "SELECT id FROM sys_dict_item WHERE dict_code = 'venue_type' AND item_code = 'PRIVATE_ROOM'",
                     Long.class
             );
-            mockMvc.perform(delete("/api/admin/system/dicts/items/" + referencedVenueTypeId))
+            mockMvc.perform(delete("/api/admin/system/dicts/items/" + referencedVenueTypeId)
+                            .header("Authorization", "Bearer " + adminToken))
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.code").value("CONFLICT"));
 
-            mockMvc.perform(delete("/api/admin/system/dicts/items/" + createdId))
+            mockMvc.perform(delete("/api/admin/system/dicts/items/" + createdId)
+                            .header("Authorization", "Bearer " + adminToken))
                     .andExpect(status().isOk());
         } finally {
             jdbcTemplate.update("DELETE FROM sys_dict_item WHERE id = ?", createdId);
@@ -149,11 +167,13 @@ class AdminSystemIntegrationTest {
                 String.class
         );
         try {
-            mockMvc.perform(get("/api/admin/system/configs"))
+            mockMvc.perform(get("/api/admin/system/configs")
+                            .header("Authorization", "Bearer " + adminToken))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data").isArray());
 
             mockMvc.perform(put("/api/admin/system/configs")
+                            .header("Authorization", "Bearer " + adminToken)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(Map.of(
                                     "configs", Map.of("open_time", "22:00", "close_time", "08:00")
@@ -161,6 +181,7 @@ class AdminSystemIntegrationTest {
                     .andExpect(status().isBadRequest());
 
             mockMvc.perform(put("/api/admin/system/configs")
+                            .header("Authorization", "Bearer " + adminToken)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(Map.of(
                                     "configs", Map.of("cancel_cutoff_minutes", "90")
@@ -178,6 +199,7 @@ class AdminSystemIntegrationTest {
 
         // 4. 审计日志分页与按动作查询
         mockMvc.perform(get("/api/admin/system/audit-logs")
+                        .header("Authorization", "Bearer " + adminToken)
                         .param("action", "UPDATE_DICT")
                         .param("page", "1")
                         .param("size", "10"))
