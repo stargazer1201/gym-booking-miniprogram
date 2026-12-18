@@ -1,0 +1,264 @@
+<view class="page-container--with-tabbar">
+  <!-- 顶部双 Tab -->
+  <view class="seg-tabs">
+    <view class="seg-tab {{activeTab === 'sessions' ? 'seg-tab--active' : ''}}" data-tab="sessions" bindtap="onSwitchTab">具体场次管理</view>
+    <view class="seg-tab {{activeTab === 'templates' ? 'seg-tab--active' : ''}}" data-tab="templates" bindtap="onSwitchTab">课程模板库</view>
+  </view>
+
+  <!-- 具体场次管理 -->
+  <block wx:if="{{activeTab === 'sessions'}}">
+    <scroll-view scroll-x class="chip-scroll" enable-flex>
+      <view class="chip-item {{selectedSessionStatus === '' ? 'chip-item--active' : ''}}" data-code="" bindtap="onSelectSessionStatus">全部状态</view>
+      <view
+        wx:for="{{sessionStatusDicts}}"
+        wx:key="itemCode"
+        class="chip-item {{selectedSessionStatus === item.itemCode ? 'chip-item--active' : ''}}"
+        data-code="{{item.itemCode}}"
+        bindtap="onSelectSessionStatus"
+      >{{item.itemLabel}}</view>
+    </scroll-view>
+
+    <view class="section-card filter-row-card">
+      <view class="flex-between">
+        <picker mode="date" value="{{filterDate}}" bindchange="onFilterDateChange">
+          <view class="date-filter-btn">{{filterDate ? ('日期：' + filterDate) : '按开课日期筛选 ›'}}</view>
+        </picker>
+        <view class="flex-row">
+          <text wx:if="{{filterDate}}" class="section-link" bindtap="clearFilterDate">清空</text>
+          <van-button type="primary" color="#0f766e" size="small" round bind:click="openCreateSession">+ 新建场次</van-button>
+        </view>
+      </view>
+    </view>
+
+    <empty-state
+      wx:if="{{loading || error || sessions.length === 0}}"
+      loading="{{loading}}"
+      error="{{error}}"
+      empty="{{!loading && !error && sessions.length === 0}}"
+      empty-text="暂无符合条件的团课场次"
+      bind:retry="loadSessions"
+    />
+
+    <block wx:else>
+      <view wx:for="{{sessions}}" wx:key="id" class="section-card">
+        <view class="section-head">
+          <text class="section-title">{{item.title}}</text>
+          <dict-tag dict-code="session_status" code="{{item.sessionStatus}}" />
+        </view>
+        <view class="muted-text">{{item.timeRangeText}} · {{item.coachName}} · {{item.venueName}}</view>
+        <view class="kv-row mt-8">
+          <text class="kv-label">分类与容量</text>
+          <view class="flex-row">
+            <dict-tag wx:if="{{item.categoryCode}}" dict-code="course_category" code="{{item.categoryCode}}" />
+            <text class="kv-value">{{item.bookedCount}} / {{item.capacity}} 人</text>
+          </view>
+        </view>
+        <view wx:if="{{item.cancelReason}}" class="muted-text mt-8">取消原因：{{item.cancelReason}}</view>
+
+        <view class="btn-row" wx:if="{{item.sessionStatus === 'DRAFT' || item.sessionStatus === 'PUBLISHED'}}">
+          <view wx:if="{{item.sessionStatus === 'DRAFT'}}" class="btn-row-item">
+            <van-button type="primary" color="#0f766e" size="small" block round data-id="{{item.id}}" data-title="{{item.title}}" bind:click="handlePublishSession">
+              校验并发布
+            </van-button>
+          </view>
+          <view wx:if="{{item.sessionStatus === 'DRAFT'}}" class="btn-row-item">
+            <van-button plain type="primary" color="#0f766e" size="small" block round data-index="{{index}}" bind:click="openEditDraftSession">
+              编辑草稿
+            </van-button>
+          </view>
+          <view class="btn-row-item">
+            <van-button plain type="danger" size="small" block round data-index="{{index}}" bind:click="openCancelSessionPopup">
+              整场取消
+            </van-button>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- 课程模板库 -->
+  <block wx:else>
+    <view class="section-card filter-row-card">
+      <view class="flex-between">
+        <text class="muted-text">课程分类动态读取 course_category 字典</text>
+        <van-button type="primary" color="#0f766e" size="small" round bind:click="openCreateTemplate">+ 新建模板</van-button>
+      </view>
+    </view>
+
+    <empty-state
+      wx:if="{{loading || error || templates.length === 0}}"
+      loading="{{loading}}"
+      error="{{error}}"
+      empty="{{!loading && !error && templates.length === 0}}"
+      empty-text="暂无课程模板"
+      bind:retry="loadTemplates"
+    />
+
+    <block wx:else>
+      <view wx:for="{{templates}}" wx:key="id" class="section-card">
+        <view class="section-head">
+          <text class="section-title">{{item.name}}</text>
+          <view class="flex-row">
+            <dict-tag dict-code="course_category" code="{{item.categoryCode}}" />
+            <dict-tag dict-code="resource_status" code="{{item.status}}" />
+          </view>
+        </view>
+        <view class="muted-text">建议时长：{{item.durationMinutes}} 分钟</view>
+        <view wx:if="{{item.description}}" class="muted-text mt-6">{{item.description}}</view>
+        <view class="btn-row">
+          <view class="btn-row-item">
+            <van-button plain type="primary" color="#0f766e" size="small" block round data-index="{{index}}" bind:click="openEditTemplate">
+              编辑模板
+            </van-button>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- 新建/编辑团课场次弹窗 -->
+  <van-popup show="{{showSessionPopup}}" position="bottom" round bind:close="closeSessionPopup">
+    <view class="popup-sheet">
+      <view class="popup-title">{{editingSessionId ? '编辑团课草稿' : '新建团课场次'}}</view>
+      <view wx:if="{{!editingSessionId}}" class="form-field">
+        <text class="form-label">课程模板 *</text>
+        <picker mode="selector" range="{{templateNames}}" value="{{sessionForm.templateIndex}}" data-field="templateIndex" bindchange="onSessionPickerChange">
+          <view class="picker-box"><text>{{templateNames[sessionForm.templateIndex] || '请选择'}}</text><text class="muted-text">选择 ›</text></view>
+        </picker>
+      </view>
+      <view class="form-field">
+        <text class="form-label">场次标题</text>
+        <input class="form-input" value="{{sessionForm.title}}" placeholder="留空默认使用模板名称" data-field="title" bindinput="onSessionInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">授课教练 *</text>
+        <picker mode="selector" range="{{coachNames}}" value="{{sessionForm.coachIndex}}" data-field="coachIndex" bindchange="onSessionPickerChange">
+          <view class="picker-box"><text>{{coachNames[sessionForm.coachIndex] || '请选择'}}</text><text class="muted-text">选择 ›</text></view>
+        </picker>
+      </view>
+      <view class="form-field">
+        <text class="form-label">上课场地 *</text>
+        <picker mode="selector" range="{{venueNames}}" value="{{sessionForm.venueIndex}}" data-field="venueIndex" bindchange="onSessionPickerChange">
+          <view class="picker-box"><text>{{venueNames[sessionForm.venueIndex] || '请选择'}}</text><text class="muted-text">选择 ›</text></view>
+        </picker>
+      </view>
+      <view class="form-field">
+        <text class="form-label">开课日期 *</text>
+        <picker mode="date" value="{{sessionForm.date}}" data-field="date" bindchange="onSessionDateOrTimeChange">
+          <view class="picker-box"><text>{{sessionForm.date}}</text><text class="muted-text">选择 ›</text></view>
+        </picker>
+      </view>
+      <view class="time-pair">
+        <view class="time-pair-item">
+          <text class="form-label">开始时间</text>
+          <picker mode="time" value="{{sessionForm.startHM}}" data-field="startHM" bindchange="onSessionDateOrTimeChange">
+            <view class="picker-box"><text>{{sessionForm.startHM}}</text></view>
+          </picker>
+        </view>
+        <view class="time-pair-item">
+          <text class="form-label">结束时间</text>
+          <picker mode="time" value="{{sessionForm.endHM}}" data-field="endHM" bindchange="onSessionDateOrTimeChange">
+            <view class="picker-box"><text>{{sessionForm.endHM}}</text></view>
+          </picker>
+        </view>
+      </view>
+      <view class="form-field mt-16">
+        <text class="form-label">课程人数上限（1~200）*</text>
+        <input class="form-input" type="number" value="{{sessionForm.capacity}}" data-field="capacity" bindinput="onSessionInput" />
+      </view>
+      <view wx:if="{{!editingSessionId}}" class="flex-between mb-16">
+        <text class="form-label" style="margin-bottom:0;">创建后立即冲突校验并发布</text>
+        <van-switch checked="{{sessionForm.publishImmediately}}" active-color="#0f766e" size="40rpx" bind:change="onTogglePublishImmediately" />
+      </view>
+      <view class="btn-row">
+        <view class="btn-row-item"><van-button plain block round bind:click="closeSessionPopup">取消</van-button></view>
+        <view class="btn-row-item">
+          <van-button type="primary" color="#0f766e" block round loading="{{savingSession}}" bind:click="handleSaveSession">提交</van-button>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+
+  <!-- 整场取消弹窗 -->
+  <van-popup show="{{showCancelPopup}}" position="bottom" round bind:close="closeCancelPopup">
+    <view class="popup-sheet">
+      <view class="popup-title">整场取消 · {{cancellingSession ? cancellingSession.title : ''}}</view>
+      <view class="notice-box notice-box--danger">
+        整场取消将在同一事务内释放教练与场地占用，并联动取消该场次下全部有效会员报名，强制写入审计日志。
+      </view>
+      <view class="form-field">
+        <text class="form-label">原因分类（来自 cancel_reason_type 字典）</text>
+        <view class="chip-bar">
+          <view
+            wx:for="{{cancelReasons}}"
+            wx:key="itemCode"
+            class="chip-item {{cancelReasonCode === item.itemCode ? 'chip-item--active' : ''}}"
+            data-code="{{item.itemCode}}"
+            bindtap="onSelectCancelCode"
+          >{{item.itemLabel}}</view>
+        </view>
+      </view>
+      <view class="form-field">
+        <text class="form-label">取消原因说明（必填）*</text>
+        <textarea class="form-textarea" value="{{cancelReasonText}}" placeholder="请填写整场取消原因（将写入审计日志与会员记录）" bindinput="onCancelReasonInput" />
+      </view>
+      <view class="btn-row">
+        <view class="btn-row-item"><van-button plain block round bind:click="closeCancelPopup">返回</van-button></view>
+        <view class="btn-row-item">
+          <van-button type="danger" block round loading="{{cancelling}}" bind:click="handleConfirmCancelSession">确认整场取消</van-button>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+
+  <!-- 课程模板弹窗 -->
+  <van-popup show="{{showTemplatePopup}}" position="bottom" round bind:close="closeTemplatePopup">
+    <view class="popup-sheet">
+      <view class="popup-title">{{editingTemplateId ? '编辑课程模板' : '新建课程模板'}}</view>
+      <view class="form-field">
+        <text class="form-label">模板名称 *</text>
+        <input class="form-input" value="{{templateForm.name}}" placeholder="例如 燃脂搏击操" data-field="name" bindinput="onTemplateInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">课程分类（来自 course_category 字典）*</text>
+        <view class="chip-bar">
+          <view
+            wx:for="{{courseCategories}}"
+            wx:key="itemCode"
+            class="chip-item {{templateForm.categoryCode === item.itemCode ? 'chip-item--active' : ''}}"
+            data-code="{{item.itemCode}}"
+            bindtap="onSelectTemplateCat"
+          >{{item.itemLabel}}</view>
+        </view>
+      </view>
+      <view class="form-field">
+        <text class="form-label">建议时长（分钟，15~240）</text>
+        <input class="form-input" type="number" value="{{templateForm.durationMinutes}}" data-field="durationMinutes" bindinput="onTemplateInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">课程介绍</text>
+        <textarea class="form-textarea" value="{{templateForm.description}}" placeholder="课程强度、适用人群等" data-field="description" bindinput="onTemplateInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">启停状态</text>
+        <view class="chip-bar">
+          <view
+            wx:for="{{resourceStatusDicts}}"
+            wx:key="itemCode"
+            class="chip-item {{templateForm.status === item.itemCode ? 'chip-item--active' : ''}}"
+            data-code="{{item.itemCode}}"
+            bindtap="onSelectTemplateStatus"
+          >{{item.itemLabel}}</view>
+        </view>
+      </view>
+      <view class="btn-row">
+        <view class="btn-row-item"><van-button plain block round bind:click="closeTemplatePopup">取消</van-button></view>
+        <view class="btn-row-item">
+          <van-button type="primary" color="#0f766e" block round loading="{{savingTemplate}}" bind:click="handleSaveTemplate">保存模板</van-button>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+
+  <role-tabbar role="ADMIN" active="class" />
+</view>

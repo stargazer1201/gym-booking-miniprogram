@@ -1,0 +1,162 @@
+<view class="page-container--with-tabbar">
+  <view class="seg-tabs">
+    <view class="seg-tab {{activeCategory === 'BUSINESS_CATEGORY' ? 'seg-tab--active' : ''}}" data-cat="BUSINESS_CATEGORY" bindtap="onSwitchCategory">
+      业务分类（可增删）
+    </view>
+    <view class="seg-tab {{activeCategory === 'SYSTEM_STATUS' ? 'seg-tab--active' : ''}}" data-cat="SYSTEM_STATUS" bindtap="onSwitchCategory">
+      系统状态（内置保护）
+    </view>
+  </view>
+
+  <view class="notice-box notice-box--info">
+    所有页面均通过 /api/dicts 实时读取此处配置；业务分类可自由增改停用，系统内置状态锁定编码防误删，但可调整展示名与标签配色。
+  </view>
+
+  <empty-state
+    wx:if="{{loading || error}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    bind:retry="initPage"
+  />
+
+  <block wx:else>
+    <!-- 字典类型胶囊 -->
+    <scroll-view scroll-x class="chip-scroll" enable-flex>
+      <view
+        wx:for="{{filteredTypes}}"
+        wx:key="dictCode"
+        class="chip-item {{selectedDictCode === item.dictCode ? 'chip-item--active' : ''}}"
+        data-code="{{item.dictCode}}"
+        bindtap="onSelectDictType"
+      >{{item.dictName}}（{{item.dictCode}}）</view>
+    </scroll-view>
+
+    <!-- 当前字典项列表 -->
+    <view wx:if="{{selectedTypeInfo}}" class="section-card">
+      <view class="section-head">
+        <view>
+          <view class="section-title">{{selectedTypeInfo.dictName}}</view>
+          <view class="muted-text">{{selectedTypeInfo.dictCode}} · {{selectedTypeInfo.remark || ''}}</view>
+        </view>
+        <van-button
+          wx:if="{{selectedTypeInfo.category === 'BUSINESS_CATEGORY'}}"
+          type="primary"
+          color="#0f766e"
+          size="small"
+          round
+          bind:click="openCreateItem"
+        >+ 新增项</van-button>
+        <van-tag wx:else plain>内置保护</van-tag>
+      </view>
+
+      <empty-state
+        wx:if="{{itemsLoading || items.length === 0}}"
+        loading="{{itemsLoading}}"
+        empty="{{!itemsLoading && items.length === 0}}"
+        empty-text="该字典下暂无配置项"
+      />
+
+      <block wx:else>
+        <view wx:for="{{items}}" wx:key="id" class="dict-item-row">
+          <view class="dict-item-main">
+            <view class="flex-row">
+              <van-tag type="{{item.tagStyle === 'default' ? 'primary' : item.tagStyle}}" plain="{{item.tagStyle === 'default'}}">
+                {{item.itemLabel}}
+              </van-tag>
+              <dict-tag dict-code="resource_status" code="{{item.status}}" />
+              <van-tag wx:if="{{item.isSystem}}" plain>内置</van-tag>
+            </view>
+            <view class="muted-text mt-6">
+              code: {{item.itemCode}} · 样式: {{item.tagStyle}} · 排序: {{item.sortOrder}}
+            </view>
+            <view wx:if="{{item.remark}}" class="muted-text">{{item.remark}}</view>
+          </view>
+          <view class="dict-item-ops">
+            <van-button size="mini" plain type="primary" data-index="{{index}}" bind:click="openEditItem">编辑</van-button>
+            <van-button
+              wx:if="{{!item.isSystem}}"
+              size="mini"
+              plain
+              type="danger"
+              data-index="{{index}}"
+              bind:click="handleDeleteItem"
+            >删除</van-button>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 快捷进入预约规则与审计日志 -->
+    <view class="section-card">
+      <van-cell
+        title="预约规则配置与操作审计日志"
+        label="维护营业时间、时段粒度、取消截止及查看全店审计留痕"
+        is-link
+        border="{{false}}"
+        bind:click="goSettingsAudit"
+      />
+    </view>
+  </block>
+
+  <!-- 新增/编辑字典项弹窗 -->
+  <van-popup show="{{showItemPopup}}" position="bottom" round bind:close="closeItemPopup">
+    <view class="popup-sheet">
+      <view class="popup-title">{{editingItem ? '编辑字典项' : '新增自定义字典项'}}</view>
+      <view class="form-field">
+        <text class="form-label">字典项编码（大写字母/数字/下划线）*</text>
+        <input
+          class="form-input"
+          value="{{itemForm.itemCode}}"
+          disabled="{{editingItem !== null}}"
+          placeholder="例如 PILATES_ROOM"
+          data-field="itemCode"
+          bindinput="onItemInput"
+        />
+      </view>
+      <view class="form-field">
+        <text class="form-label">中文展示名称 *</text>
+        <input class="form-input" value="{{itemForm.itemLabel}}" placeholder="例如 普拉提器械室" data-field="itemLabel" bindinput="onItemInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">标签配色风格</text>
+        <view class="chip-bar">
+          <view
+            wx:for="{{tagStyles}}"
+            wx:key="code"
+            class="chip-item {{itemForm.tagStyle === item.code ? 'chip-item--active' : ''}}"
+            data-code="{{item.code}}"
+            bindtap="onSelectTagStyle"
+          >{{item.label}}</view>
+        </view>
+      </view>
+      <view class="form-field">
+        <text class="form-label">排序值（越小越靠前）</text>
+        <input class="form-input" type="number" value="{{itemForm.sortOrder}}" data-field="sortOrder" bindinput="onItemInput" />
+      </view>
+      <view wx:if="{{editingItem && !editingItem.isSystem}}" class="form-field">
+        <text class="form-label">启停状态</text>
+        <view class="chip-bar">
+          <view
+            wx:for="{{resourceStatusDicts}}"
+            wx:key="itemCode"
+            class="chip-item {{itemForm.status === item.itemCode ? 'chip-item--active' : ''}}"
+            data-code="{{item.itemCode}}"
+            bindtap="onSelectItemStatus"
+          >{{item.itemLabel}}</view>
+        </view>
+      </view>
+      <view class="form-field">
+        <text class="form-label">说明备注</text>
+        <input class="form-input" value="{{itemForm.remark}}" placeholder="选填说明" data-field="remark" bindinput="onItemInput" />
+      </view>
+      <view class="btn-row">
+        <view class="btn-row-item"><van-button plain block round bind:click="closeItemPopup">取消</van-button></view>
+        <view class="btn-row-item">
+          <van-button type="primary" color="#0f766e" block round loading="{{saving}}" bind:click="handleSaveItem">保存并生效</van-button>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+
+  <role-tabbar role="ADMIN" active="system" />
+</view>

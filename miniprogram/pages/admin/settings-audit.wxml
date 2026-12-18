@@ -1,0 +1,119 @@
+<view class="page-container">
+  <view class="seg-tabs">
+    <view class="seg-tab {{activeTab === 'config' ? 'seg-tab--active' : ''}}" data-tab="config" bindtap="onSwitchTab">门店预约规则</view>
+    <view class="seg-tab {{activeTab === 'audit' ? 'seg-tab--active' : ''}}" data-tab="audit" bindtap="onSwitchTab">关键操作日志</view>
+  </view>
+
+  <empty-state
+    wx:if="{{loading || error}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    bind:retry="initPage"
+  />
+
+  <!-- 预约规则配置 -->
+  <block wx:elif="{{activeTab === 'config'}}">
+    <view class="notice-box notice-box--info">
+      所有营业时间、时段粒度、提前预约天数及取消截止窗口均实时落库生效，每次修改自动写入审计日志。
+    </view>
+
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">时间与预约窗口参数</text>
+      </view>
+      <view wx:for="{{configs}}" wx:key="configKey" class="config-item">
+        <view class="config-label">{{item.configName}}</view>
+        <view class="muted-text mb-10">{{item.configKey}} · {{item.remark || ''}}</view>
+        <picker
+          wx:if="{{item.valueType === 'TIME'}}"
+          mode="time"
+          value="{{item.configValue}}"
+          data-index="{{index}}"
+          bindchange="onConfigTimeChange"
+        >
+          <view class="picker-box">
+            <text>{{item.configValue}}</text>
+            <text class="muted-text">调整时间 ›</text>
+          </view>
+        </picker>
+        <input
+          wx:elif="{{item.valueType === 'INT'}}"
+          class="form-input"
+          type="number"
+          value="{{item.configValue}}"
+          data-index="{{index}}"
+          bindinput="onConfigValueInput"
+        />
+        <input
+          wx:else
+          class="form-input"
+          value="{{item.configValue}}"
+          data-index="{{index}}"
+          bindinput="onConfigValueInput"
+        />
+      </view>
+
+      <view class="mt-24">
+        <van-button
+          type="primary"
+          color="#0f766e"
+          block
+          round
+          loading="{{savingConfigs}}"
+          loading-text="正在保存..."
+          bind:click="handleSaveConfigs"
+        >
+          保存规则配置
+        </van-button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 关键操作审计日志 -->
+  <block wx:else>
+    <scroll-view scroll-x class="chip-scroll" enable-flex>
+      <view class="chip-item {{selectedAction === '' ? 'chip-item--active' : ''}}" data-code="" bindtap="onSelectAuditAction">全部操作</view>
+      <view
+        wx:for="{{auditActions}}"
+        wx:key="itemCode"
+        class="chip-item {{selectedAction === item.itemCode ? 'chip-item--active' : ''}}"
+        data-code="{{item.itemCode}}"
+        bindtap="onSelectAuditAction"
+      >{{item.itemLabel}}</view>
+    </scroll-view>
+
+    <empty-state
+      wx:if="{{logs.length === 0}}"
+      empty="{{true}}"
+      empty-text="暂无匹配的审计操作日志"
+    />
+
+    <block wx:else>
+      <view wx:for="{{logs}}" wx:key="id" class="section-card">
+        <view class="section-head">
+          <dict-tag dict-code="audit_action" code="{{item.action}}" />
+          <text class="muted-text">{{item.createdAtText}}</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-label">操作人 / 角色</text>
+          <view class="flex-row">
+            <text class="kv-value">{{item.operatorName || '系统'}}</text>
+            <dict-tag wx:if="{{item.operatorRole}}" dict-code="role_type" code="{{item.operatorRole}}" />
+          </view>
+        </view>
+        <view class="kv-row">
+          <text class="kv-label">目标对象</text>
+          <text class="kv-value">{{item.targetType}} #{{item.targetId}}</text>
+        </view>
+        <view wx:if="{{item.reason}}" class="kv-row">
+          <text class="kv-label">操作原因</text>
+          <text class="kv-value">{{item.reason}}</text>
+        </view>
+        <view wx:if="{{item.detailJson}}" class="detail-json-box">
+          {{item.detailJson}}
+        </view>
+      </view>
+      <view class="load-more-tip">{{loadingMore ? '加载中...' : (hasMore ? '上拉加载更多' : ('共 ' + total + ' 条操作日志'))}}</view>
+    </block>
+  </block>
+</view>

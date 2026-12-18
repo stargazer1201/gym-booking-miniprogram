@@ -1,0 +1,139 @@
+<view class="page-container page-container--bottom-bar">
+  <view class="search-wrap">
+    <van-search
+      value="{{keyword}}"
+      placeholder="搜索会员姓名 / 编号 / 电话"
+      shape="round"
+      background="transparent"
+      bind:change="onSearchChange"
+      bind:search="onSearchConfirm"
+      bind:clear="onSearchClear"
+    />
+  </view>
+
+  <scroll-view scroll-x class="chip-scroll" enable-flex>
+    <view
+      class="chip-item {{selectedStatus === '' ? 'chip-item--active' : ''}}"
+      data-code=""
+      bindtap="onSelectStatusFilter"
+    >全部状态</view>
+    <view
+      wx:for="{{statusDicts}}"
+      wx:key="itemCode"
+      class="chip-item {{selectedStatus === item.itemCode ? 'chip-item--active' : ''}}"
+      data-code="{{item.itemCode}}"
+      bindtap="onSelectStatusFilter"
+    >{{item.itemLabel}}</view>
+  </scroll-view>
+
+  <view class="notice-box notice-box--info">
+    冻结/停用或到期后不会静默删除已有预约；新预约会被服务端拦截，已有预约需显式处理。
+  </view>
+
+  <empty-state
+    wx:if="{{loading || error || items.length === 0}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && items.length === 0}}"
+    empty-text="暂无符合条件的会员档案"
+    bind:retry="initPage"
+  />
+
+  <block wx:else>
+    <view wx:for="{{items}}" wx:key="id" class="section-card">
+      <view class="section-head">
+        <text class="section-title">{{item.name}} · {{item.memberNo}}</text>
+        <dict-tag dict-code="member_status" code="{{item.effectiveStatus}}" />
+      </view>
+      <view class="muted-text">
+        有效期至：{{item.validUntil}} · 微信：{{item.bound ? '已绑定' : '未绑定'}}
+      </view>
+      <view class="muted-text mt-6">
+        性别：{{item.gender || '--'}} · 电话：{{item.phone || '--'}}
+      </view>
+      <view wx:if="{{item.remark}}" class="muted-text mt-6">备注：{{item.remark}}</view>
+
+      <view class="btn-row">
+        <view class="btn-row-item">
+          <van-button plain type="primary" color="#0f766e" size="small" block round data-index="{{index}}" bind:click="openEditPopup">
+            编辑 / 调有效期
+          </van-button>
+        </view>
+        <view class="btn-row-item">
+          <van-button plain type="info" size="small" block round data-id="{{item.id}}" data-name="{{item.name}}" bind:click="handleGenerateBindingCode">
+            生成绑定码
+          </van-button>
+        </view>
+      </view>
+    </view>
+
+    <view class="load-more-tip">
+      {{loadingMore ? '加载中...' : (hasMore ? '上拉加载更多' : ('共 ' + total + ' 名会员'))}}
+    </view>
+  </block>
+
+  <view class="bottom-action-bar">
+    <van-button type="primary" color="#0f766e" block round bind:click="openCreatePopup">
+      + 新增会员档案
+    </van-button>
+  </view>
+
+  <!-- 新增/编辑会员弹窗 -->
+  <van-popup show="{{showFormPopup}}" position="bottom" round bind:close="closeFormPopup">
+    <view class="popup-sheet">
+      <view class="popup-title">{{editingId ? '编辑会员档案与资格' : '新增会员档案'}}</view>
+
+      <view wx:if="{{!editingId}}" class="form-field">
+        <text class="form-label">会员编号（留空自动生成）</text>
+        <input class="form-input" value="{{form.memberNo}}" placeholder="例如 M20260099" data-field="memberNo" bindinput="onFormInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">会员姓名 *</text>
+        <input class="form-input" value="{{form.name}}" placeholder="请输入会员姓名" data-field="name" bindinput="onFormInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">性别</text>
+        <view class="chip-bar">
+          <view class="chip-item {{form.gender === '男' ? 'chip-item--active' : ''}}" data-val="男" bindtap="onSelectFormGender">男</view>
+          <view class="chip-item {{form.gender === '女' ? 'chip-item--active' : ''}}" data-val="女" bindtap="onSelectFormGender">女</view>
+        </view>
+      </view>
+      <view class="form-field">
+        <text class="form-label">联系电话</text>
+        <input class="form-input" value="{{form.phone}}" placeholder="请输入联系电话" data-field="phone" bindinput="onFormInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">管理状态（已过期由系统按有效期自动判定）</text>
+        <view class="chip-bar">
+          <view
+            wx:for="{{managedStatusOptions}}"
+            wx:key="itemCode"
+            class="chip-item {{form.status === item.itemCode ? 'chip-item--active' : ''}}"
+            data-code="{{item.itemCode}}"
+            bindtap="onSelectFormStatus"
+          >{{item.itemLabel}}</view>
+        </view>
+      </view>
+      <view class="form-field">
+        <text class="form-label">有效期截止日 *</text>
+        <picker mode="date" value="{{form.validUntil}}" bindchange="onValidUntilChange">
+          <view class="picker-box">
+            <text>{{form.validUntil || '请选择日期'}}</text>
+            <text class="muted-text">选择 ›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-field">
+        <text class="form-label">备注</text>
+        <input class="form-input" value="{{form.remark}}" placeholder="选填备注" data-field="remark" bindinput="onFormInput" />
+      </view>
+
+      <view class="btn-row">
+        <view class="btn-row-item"><van-button plain block round bind:click="closeFormPopup">取消</van-button></view>
+        <view class="btn-row-item">
+          <van-button type="primary" color="#0f766e" block round loading="{{saving}}" bind:click="handleSaveMember">保存</van-button>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+</view>

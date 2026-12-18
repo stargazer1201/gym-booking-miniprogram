@@ -15,6 +15,14 @@
     "pages/coach/session-detail",
     "pages/coach/attendance-complete",
     "pages/coach/history",
+    "pages/admin/dashboard",
+    "pages/admin/member-manage",
+    "pages/admin/coach-manage",
+    "pages/admin/venue-manage",
+    "pages/admin/class-manage",
+    "pages/admin/reservation-manage",
+    "pages/admin/dict-manage",
+    "pages/admin/settings-audit",
     "pages/index/index"
   ],
   "window": {

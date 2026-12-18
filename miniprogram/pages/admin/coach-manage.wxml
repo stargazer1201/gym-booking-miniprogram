@@ -1,0 +1,183 @@
+<view class="page-container page-container--bottom-bar">
+  <view class="search-wrap">
+    <van-search
+      value="{{keyword}}"
+      placeholder="搜索教练姓名 / 编号 / 专长"
+      shape="round"
+      background="transparent"
+      bind:change="onSearchChange"
+      bind:search="onSearchConfirm"
+      bind:clear="onSearchClear"
+    />
+  </view>
+
+  <view class="chip-bar">
+    <view class="chip-item {{selectedStatus === '' ? 'chip-item--active' : ''}}" data-code="" bindtap="onSelectStatusFilter">全部状态</view>
+    <view
+      wx:for="{{statusDicts}}"
+      wx:key="itemCode"
+      class="chip-item {{selectedStatus === item.itemCode ? 'chip-item--active' : ''}}"
+      data-code="{{item.itemCode}}"
+      bindtap="onSelectStatusFilter"
+    >{{item.itemLabel}}</view>
+  </view>
+
+  <view class="notice-box notice-box--info">
+    教练可用时段代表可接受一对一或排团课的排班范围；停用教练不会静默删除已有排课。
+  </view>
+
+  <empty-state
+    wx:if="{{loading || error || coaches.length === 0}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && coaches.length === 0}}"
+    empty-text="暂无教练档案"
+    bind:retry="loadCoaches"
+  />
+
+  <block wx:else>
+    <view wx:for="{{coaches}}" wx:key="id" class="section-card">
+      <view class="section-head">
+        <text class="section-title">{{item.name}} 教练（{{item.coachNo}}）</text>
+        <dict-tag dict-code="resource_status" code="{{item.status}}" />
+      </view>
+      <view class="muted-text">专长：{{item.specialty || '--'}} · 微信：{{item.bound ? '已绑定' : '未绑定'}}</view>
+      <view wx:if="{{item.bio}}" class="muted-text mt-6">简介：{{item.bio}}</view>
+
+      <view class="btn-row">
+        <view class="btn-row-item">
+          <van-button type="primary" color="#0f766e" size="small" block round data-index="{{index}}" bind:click="openSlotPopup">
+            可用时段
+          </van-button>
+        </view>
+        <view class="btn-row-item">
+          <van-button plain type="primary" color="#0f766e" size="small" block round data-index="{{index}}" bind:click="openEditCoach">
+            编辑资料
+          </van-button>
+        </view>
+        <view class="btn-row-item">
+          <van-button plain type="info" size="small" block round data-id="{{item.id}}" data-name="{{item.name}}" bind:click="handleGenerateCoachBindCode">
+            绑定码
+          </van-button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="bottom-action-bar">
+    <van-button type="primary" color="#0f766e" block round bind:click="openCreateCoach">
+      + 新增教练档案
+    </van-button>
+  </view>
+
+  <!-- 新增/编辑教练弹窗 -->
+  <van-popup show="{{showCoachPopup}}" position="bottom" round bind:close="closeCoachPopup">
+    <view class="popup-sheet">
+      <view class="popup-title">{{editingCoachId ? '编辑教练资料' : '新增教练档案'}}</view>
+      <view wx:if="{{!editingCoachId}}" class="form-field">
+        <text class="form-label">教练编号（留空自动生成）</text>
+        <input class="form-input" value="{{coachForm.coachNo}}" placeholder="例如 C20260010" data-field="coachNo" bindinput="onCoachInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">教练姓名 *</text>
+        <input class="form-input" value="{{coachForm.name}}" placeholder="请输入教练姓名" data-field="name" bindinput="onCoachInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">联系电话</text>
+        <input class="form-input" value="{{coachForm.phone}}" placeholder="请输入联系电话" data-field="phone" bindinput="onCoachInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">专长领域</text>
+        <input class="form-input" value="{{coachForm.specialty}}" placeholder="例如 力量增肌 / 普拉提" data-field="specialty" bindinput="onCoachInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">个人简介</text>
+        <textarea class="form-textarea" value="{{coachForm.bio}}" placeholder="请输入教练简介" data-field="bio" bindinput="onCoachInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">启停状态</text>
+        <view class="chip-bar">
+          <view
+            wx:for="{{statusDicts}}"
+            wx:key="itemCode"
+            class="chip-item {{coachForm.status === item.itemCode ? 'chip-item--active' : ''}}"
+            data-code="{{item.itemCode}}"
+            bindtap="onSelectCoachStatus"
+          >{{item.itemLabel}}</view>
+        </view>
+      </view>
+      <view class="btn-row">
+        <view class="btn-row-item"><van-button plain block round bind:click="closeCoachPopup">取消</van-button></view>
+        <view class="btn-row-item">
+          <van-button type="primary" color="#0f766e" block round loading="{{savingCoach}}" bind:click="handleSaveCoach">保存</van-button>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+
+  <!-- 维护教练可用时段弹窗 -->
+  <van-popup show="{{showSlotPopup}}" position="bottom" round bind:close="closeSlotPopup">
+    <view class="popup-sheet">
+      <view class="popup-title">可用时段 · {{activeCoach ? activeCoach.name : ''}}</view>
+
+      <view class="slot-form-box">
+        <view class="form-field">
+          <text class="form-label">排班日期</text>
+          <picker mode="date" value="{{slotDate}}" bindchange="onSlotDateChange">
+            <view class="picker-box"><text>{{slotDate}}</text><text class="muted-text">选择 ›</text></view>
+          </picker>
+        </view>
+        <view class="time-pair">
+          <view class="time-pair-item">
+            <text class="form-label">开始时间</text>
+            <picker mode="time" value="{{slotStartHM}}" bindchange="onSlotStartChange">
+              <view class="picker-box"><text>{{slotStartHM}}</text></view>
+            </picker>
+          </view>
+          <view class="time-pair-item">
+            <text class="form-label">结束时间</text>
+            <picker mode="time" value="{{slotEndHM}}" bindchange="onSlotEndChange">
+              <view class="picker-box"><text>{{slotEndHM}}</text></view>
+            </picker>
+          </view>
+        </view>
+        <view class="form-field mt-16">
+          <text class="form-label">关联场地（可选）</text>
+          <picker mode="selector" range="{{venuePickerOptions}}" value="{{slotVenueIndex}}" bindchange="onSlotVenueChange">
+            <view class="picker-box">
+              <text>{{venuePickerOptions[slotVenueIndex]}}</text>
+              <text class="muted-text">选择 ›</text>
+            </view>
+          </picker>
+        </view>
+        <van-button type="primary" color="#0f766e" size="small" block round loading="{{savingSlot}}" bind:click="handleAddCoachSlot">
+          + 添加排班时段
+        </van-button>
+      </view>
+
+      <view class="section-title mt-24 mb-16">已有排班时段</view>
+      <empty-state wx:if="{{slotsLoading || coachSlots.length === 0}}" loading="{{slotsLoading}}" empty="{{!slotsLoading && coachSlots.length === 0}}" empty-text="暂无排班时段" />
+      <block wx:else>
+        <view wx:for="{{coachSlots}}" wx:key="id" class="slot-list-row">
+          <view>
+            <view class="slot-range">{{item.timeRangeText}}</view>
+            <view class="muted-text">关联场地：{{item.venueName || '不指定'}}</view>
+          </view>
+          <view class="flex-row">
+            <dict-tag dict-code="resource_status" code="{{item.status}}" />
+            <van-button
+              size="mini"
+              plain
+              type="{{item.status === 'ENABLED' ? 'warning' : 'primary'}}"
+              data-id="{{item.id}}"
+              data-status="{{item.status}}"
+              bind:click="handleToggleSlotStatus"
+            >
+              {{item.status === 'ENABLED' ? '停用' : '启用'}}
+            </van-button>
+          </view>
+        </view>
+      </block>
+    </view>
+  </van-popup>
+</view>

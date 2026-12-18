@@ -1,0 +1,79 @@
+<view class="page-container--with-tabbar">
+  <empty-state
+    wx:if="{{loading || error}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    bind:retry="loadDashboard"
+  />
+
+  <block wx:else>
+    <!-- 当日核心汇总 -->
+    <view class="kpi-grid">
+      <view class="kpi-card">
+        <view class="kpi-num">{{stats.todaySessions}}</view>
+        <view class="kpi-label">今日团课场次</view>
+      </view>
+      <view class="kpi-card">
+        <view class="kpi-num">{{stats.todayActiveReservations}}</view>
+        <view class="kpi-label">今日有效预约</view>
+      </view>
+      <view class="kpi-card">
+        <view class="kpi-num kpi-num--warn">{{stats.pendingTeaching}}</view>
+        <view class="kpi-label">待完成授课</view>
+      </view>
+    </view>
+
+    <!-- 运营异常提醒 -->
+    <view class="notice-box">
+      日期：{{today}} · 今日满额团课 {{stats.fullSessions}} 场 · 待完成授课 {{stats.pendingTeaching}} 节 · 到期会员 {{stats.expiredMembers}} 人。
+    </view>
+
+    <!-- 九宫格快捷入口 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">门店管理功能</text>
+        <dict-tag dict-code="role_type" code="ADMIN" />
+      </view>
+      <view class="admin-grid">
+        <view
+          wx:for="{{entries}}"
+          wx:key="key"
+          class="admin-tile {{item.highlight ? 'admin-tile--dict' : ''}}"
+          data-url="{{item.url}}"
+          data-mode="{{item.mode}}"
+          bindtap="onTapEntry"
+        >
+          <van-icon
+            name="{{item.icon}}"
+            size="44rpx"
+            color="{{item.highlight ? '#6d28d9' : '#0f766e'}}"
+          />
+          <text class="admin-tile-name {{item.highlight ? 'admin-tile-name--dict' : ''}}">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 最近审计留痕速览 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">最近关键操作留痕</text>
+        <text class="section-link" bindtap="goAuditLogs">全部日志 ›</text>
+      </view>
+      <block wx:if="{{recentLogs.length > 0}}">
+        <view wx:for="{{recentLogs}}" wx:key="id" class="log-row">
+          <view class="flex-between">
+            <dict-tag dict-code="audit_action" code="{{item.action}}" />
+            <text class="muted-text">{{item.createdAtText}}</text>
+          </view>
+          <view class="muted-text mt-8">
+            操作人：{{item.operatorName || '系统'}} · 对象：{{item.targetType}} #{{item.targetId}}
+          </view>
+          <view wx:if="{{item.reason}}" class="muted-text">原因：{{item.reason}}</view>
+        </view>
+      </block>
+      <view wx:else class="muted-text">暂无关键操作日志</view>
+    </view>
+  </block>
+
+  <role-tabbar role="ADMIN" active="dashboard" />
+</view>
