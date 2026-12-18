@@ -1,0 +1,81 @@
+<view class="page-container--with-tabbar">
+  <view class="notice-box notice-box--info">
+    仅展示本人已发布团课与已预约成功的一对一安排（不含空闲排班）；排班由门店管理员统一维护。
+  </view>
+
+  <!-- 日期条 -->
+  <scroll-view scroll-x class="date-strip" enable-flex>
+    <view
+      wx:for="{{dateList}}"
+      wx:key="date"
+      class="date-pill {{selectedDate === item.date ? 'date-pill--active' : ''}}"
+      data-date="{{item.date}}"
+      bindtap="onSelectDate"
+    >
+      <text class="date-pill-week">{{item.label}}</text>
+      <text class="date-pill-day">{{item.shortDate}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 授课类型字典筛选 -->
+  <view class="chip-bar">
+    <view
+      class="chip-item {{selectedType === '' ? 'chip-item--active' : ''}}"
+      data-code=""
+      bindtap="onSelectType"
+    >全部授课</view>
+    <view
+      wx:for="{{sessionTypes}}"
+      wx:key="itemCode"
+      class="chip-item {{selectedType === item.itemCode ? 'chip-item--active' : ''}}"
+      data-code="{{item.itemCode}}"
+      bindtap="onSelectType"
+    >{{item.itemLabel}}</view>
+  </view>
+
+  <empty-state
+    wx:if="{{loading || error || sessions.length === 0}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && sessions.length === 0}}"
+    empty-text="当前筛选下暂无授课安排"
+    bind:retry="loadSchedule"
+  />
+
+  <block wx:else>
+    <view
+      wx:for="{{sessions}}"
+      wx:key="id"
+      class="section-card"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="section-head">
+        <view class="flex-row">
+          <dict-tag dict-code="reservation_type" code="{{item.sessionType}}" />
+          <text class="schedule-title">{{item.title}}</text>
+        </view>
+        <dict-tag dict-code="teaching_status" code="{{item.teachingStatus}}" />
+      </view>
+
+      <view class="muted-text">时间：{{item.timeRangeText}}</view>
+      <view class="muted-text mt-6">
+        场地：{{item.venueName || '未指定独立场地'}} · 报名 {{item.bookedCount}} / {{item.capacity}} 人
+      </view>
+      <view class="muted-text mt-6">
+        出勤统计：已到 {{item.attendedCount}} · 缺席 {{item.absentCount}} · 未登记 {{item.unrecordedCount}}
+      </view>
+
+      <view class="btn-row">
+        <view class="btn-row-item">
+          <van-button plain type="primary" color="#0f766e" size="small" block round>学员名单</van-button>
+        </view>
+        <view class="btn-row-item" catchtap="goAttendance" data-id="{{item.id}}">
+          <van-button type="primary" color="#0f766e" size="small" block round>到课 / 授课登记</van-button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <role-tabbar role="COACH" active="schedule" />
+</view>

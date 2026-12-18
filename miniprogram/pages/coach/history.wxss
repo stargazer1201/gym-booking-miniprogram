@@ -1,0 +1,36 @@
+.date-filter-card {
+  padding: 18rpx 22rpx;
+}
+
+.date-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.date-filter-btn {
+  padding: 10rpx 20rpx;
+  border-radius: 10rpx;
+  background-color: #f8fafc;
+  border: 1rpx solid #cbd5e1;
+  font-size: 24rpx;
+  color: #334155;
+}
+
+.history-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.mt-8 {
+  margin-top: 8rpx;
+}
+
+.load-more-tip {
+  text-align: center;
+  font-size: 23rpx;
+  color: #94a3b8;
+  padding: 16rpx 0 28rpx;
+}

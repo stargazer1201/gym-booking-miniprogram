@@ -1,0 +1,74 @@
+<view class="page-container--with-tabbar">
+  <!-- 授课类型字典筛选 -->
+  <view class="chip-bar">
+    <view
+      class="chip-item {{selectedType === '' ? 'chip-item--active' : ''}}"
+      data-code=""
+      bindtap="onSelectType"
+    >全部授课</view>
+    <view
+      wx:for="{{sessionTypes}}"
+      wx:key="itemCode"
+      class="chip-item {{selectedType === item.itemCode ? 'chip-item--active' : ''}}"
+      data-code="{{item.itemCode}}"
+      bindtap="onSelectType"
+    >{{item.itemLabel}}</view>
+  </view>
+
+  <!-- 日期区间筛选 -->
+  <view class="section-card date-filter-card">
+    <view class="date-filter-row">
+      <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+        <view class="date-filter-btn">{{startDate || '开始日期'}}</view>
+      </picker>
+      <text class="muted-text">至</text>
+      <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+        <view class="date-filter-btn">{{endDate || '结束日期'}}</view>
+      </picker>
+      <text wx:if="{{startDate || endDate}}" class="section-link" bindtap="clearDateFilter">重置</text>
+    </view>
+  </view>
+
+  <empty-state
+    wx:if="{{loading || error || items.length === 0}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && items.length === 0}}"
+    empty-text="暂无已结束的历史授课记录"
+    bind:retry="initAndLoad"
+  />
+
+  <block wx:else>
+    <view
+      wx:for="{{items}}"
+      wx:key="id"
+      class="section-card"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="section-head">
+        <view class="flex-row">
+          <dict-tag dict-code="reservation_type" code="{{item.sessionType}}" />
+          <text class="history-title">{{item.title}}</text>
+        </view>
+        <dict-tag dict-code="teaching_status" code="{{item.teachingStatus}}" />
+      </view>
+      <view class="muted-text">
+        {{item.timeRangeText}}
+        <text wx:if="{{item.venueName}}"> · {{item.venueName}}</text>
+      </view>
+      <view class="muted-text mt-8">
+        实到 {{item.attendedCount}} / {{item.bookedCount}} 人（缺席 {{item.absentCount}} · 未登记 {{item.unrecordedCount}}）
+      </view>
+      <view wx:if="{{item.teachingSummary}}" class="muted-text mt-8">
+        授课备注：{{item.teachingSummary}}
+      </view>
+    </view>
+
+    <view class="load-more-tip">
+      {{loadingMore ? '正在加载更多...' : (hasMore ? '上拉加载更多' : ('共 ' + total + ' 条历史授课'))}}
+    </view>
+  </block>
+
+  <role-tabbar role="COACH" active="history" />
+</view>

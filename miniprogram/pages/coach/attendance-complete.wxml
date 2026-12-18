@@ -1,0 +1,116 @@
+<view class="page-container">
+  <empty-state
+    wx:if="{{loading || error || !session}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && !session}}"
+    empty-text="未找到该授课场次"
+    bind:retry="loadData"
+  />
+
+  <block wx:else>
+    <view class="notice-box {{windowNoticeType === 'success' ? 'notice-box--success' : (windowNoticeType === 'info' ? 'notice-box--info' : '')}}">
+      {{windowTip}}
+    </view>
+
+    <!-- 场次概览 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">{{session.title}}</text>
+        <dict-tag dict-code="teaching_status" code="{{session.teachingStatus}}" />
+      </view>
+      <view class="muted-text">
+        {{session.timeRangeText}} · {{session.venueName || '未指定独立场地'}}
+      </view>
+      <view class="muted-text mt-8">
+        实到 {{session.attendedCount}} · 缺席 {{session.absentCount}} · 未登记 {{session.unrecordedCount}}
+      </view>
+    </view>
+
+    <!-- 逐名到课登记 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">学员到课登记（逐名操作）</text>
+        <text class="muted-text">未操作保持未登记</text>
+      </view>
+
+      <block wx:if="{{members.length > 0}}">
+        <view wx:for="{{members}}" wx:key="reservationId" class="att-row">
+          <view class="att-info">
+            <view class="att-name">{{item.memberName}}（{{item.memberNo}}）</view>
+            <view class="mt-6">
+              <dict-tag dict-code="attendance_status" code="{{item.attendanceStatus}}" />
+            </view>
+          </view>
+          <view class="att-actions">
+            <van-button
+              size="small"
+              round
+              type="{{item.attendanceStatus === 'ATTENDED' ? 'primary' : 'default'}}"
+              color="{{item.attendanceStatus === 'ATTENDED' ? '#047857' : ''}}"
+              plain="{{item.attendanceStatus !== 'ATTENDED'}}"
+              loading="{{markingId === item.reservationId}}"
+              data-reservation-id="{{item.reservationId}}"
+              data-status="ATTENDED"
+              bind:click="handleMarkAttendance"
+            >{{attendedLabel}}</van-button>
+            <van-button
+              size="small"
+              round
+              type="{{item.attendanceStatus === 'ABSENT' ? 'danger' : 'default'}}"
+              plain="{{item.attendanceStatus !== 'ABSENT'}}"
+              loading="{{markingId === item.reservationId}}"
+              data-reservation-id="{{item.reservationId}}"
+              data-status="ABSENT"
+              bind:click="handleMarkAttendance"
+            >{{absentLabel}}</van-button>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="empty-inline">
+        <text class="muted-text">本场次暂无报名学员</text>
+      </view>
+    </view>
+
+    <!-- 授课完成登记 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">授课完成登记</text>
+        <dict-tag dict-code="teaching_status" code="{{session.teachingStatus}}" />
+      </view>
+      <textarea
+        class="form-textarea"
+        value="{{summary}}"
+        maxlength="500"
+        disabled="{{session.teachingStatus === 'COMPLETED'}}"
+        placeholder="填写本节授课完成情况、学员训练反馈或后续训练建议（选填，最多 500 字）..."
+        bindinput="onSummaryInput"
+      />
+      <view class="mt-24">
+        <van-button
+          wx:if="{{session.teachingStatus !== 'COMPLETED'}}"
+          type="primary"
+          color="#0f766e"
+          block
+          round
+          loading="{{completing}}"
+          loading-text="正在提交..."
+          bind:click="handleCompleteTeaching"
+        >
+          确认授课完成
+        </van-button>
+        <van-button
+          wx:else
+          plain
+          type="primary"
+          color="#0f766e"
+          block
+          round
+          bind:click="goHistory"
+        >
+          已完成登记 · 查看历史授课
+        </van-button>
+      </view>
+    </view>
+  </block>
+</view>

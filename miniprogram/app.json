@@ -11,6 +11,10 @@
     "pages/member/my-reservations",
     "pages/member/reservation-detail",
     "pages/member/training-records",
+    "pages/coach/schedule",
+    "pages/coach/session-detail",
+    "pages/coach/attendance-complete",
+    "pages/coach/history",
     "pages/index/index"
   ],
   "window": {

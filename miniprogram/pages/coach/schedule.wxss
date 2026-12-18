@@ -1,0 +1,9 @@
+.schedule-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.mt-6 {
+  margin-top: 6rpx;
+}
