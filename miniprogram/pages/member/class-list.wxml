@@ -1,0 +1,145 @@
+<view class="page-container">
+  <!-- 课程分类动态字典筛选 -->
+  <scroll-view scroll-x class="chip-scroll" enable-flex>
+    <view
+      class="chip-item {{selectedCategory === '' ? 'chip-item--active' : ''}}"
+      data-code=""
+      bindtap="onSelectCategory"
+    >全部分类</view>
+    <view
+      wx:for="{{categories}}"
+      wx:key="itemCode"
+      class="chip-item {{selectedCategory === item.itemCode ? 'chip-item--active' : ''}}"
+      data-code="{{item.itemCode}}"
+      bindtap="onSelectCategory"
+    >{{item.itemLabel}}</view>
+  </scroll-view>
+
+  <!-- 日期条 -->
+  <scroll-view scroll-x class="date-strip" enable-flex>
+    <view
+      wx:for="{{dateList}}"
+      wx:key="date"
+      class="date-pill {{selectedDate === item.date ? 'date-pill--active' : ''}}"
+      data-date="{{item.date}}"
+      bindtap="onSelectDate"
+    >
+      <text class="date-pill-week">{{item.label}}</text>
+      <text class="date-pill-day">{{item.shortDate}}</text>
+    </view>
+  </scroll-view>
+
+  <empty-state
+    wx:if="{{loading || error || sessions.length === 0}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && sessions.length === 0}}"
+    empty-text="当前筛选下暂无已发布的团课场次"
+    bind:retry="loadSessions"
+  />
+
+  <block wx:else>
+    <view
+      wx:for="{{sessions}}"
+      wx:key="id"
+      class="section-card"
+      data-id="{{item.id}}"
+      bindtap="openSessionDetail"
+    >
+      <view class="section-head">
+        <text class="section-title">{{item.title}}</text>
+        <view class="flex-row">
+          <dict-tag wx:if="{{item.categoryCode}}" dict-code="course_category" code="{{item.categoryCode}}" />
+          <dict-tag dict-code="session_status" code="{{item.sessionStatus}}" />
+        </view>
+      </view>
+      <view class="muted-text">
+        {{item.timeRangeText}} · {{item.coachName || '--'}}教练 · {{item.venueName || '--'}}
+      </view>
+
+      <view class="progress-wrap">
+        <van-progress
+          percentage="{{item.percent}}"
+          color="{{item.full ? '#dc2626' : '#0f766e'}}"
+          show-pivot="{{false}}"
+          stroke-width="10rpx"
+        />
+      </view>
+
+      <view class="flex-between mt-16">
+        <view class="seat-text">
+          已报 {{item.bookedCount}} / {{item.capacity}} 人 ·
+          <text class="{{item.full ? 'seat-full' : 'seat-ok'}}">
+            {{item.full ? '已满额' : ('余 ' + item.remainingSeats + ' 席')}}
+          </text>
+        </view>
+        <view catchtap="handleQuickBook" data-index="{{index}}">
+          <van-button
+            size="small"
+            round
+            type="primary"
+            color="{{item.bookable ? '#0f766e' : '#94a3b8'}}"
+            disabled="{{!item.bookable}}"
+          >
+            {{item.full ? '已满额' : (item.bookable ? '立即报名' : '暂不可约')}}
+          </van-button>
+        </view>
+      </view>
+      <view wx:if="{{!item.bookable && item.unavailableReason}}" class="muted-text mt-10">
+        提示：{{item.unavailableReason}}
+      </view>
+    </view>
+  </block>
+
+  <!-- 团课详情抽屉 -->
+  <van-popup show="{{showDetailPopup}}" position="bottom" round bind:close="closeDetailPopup">
+    <view class="popup-sheet">
+      <empty-state wx:if="{{detailLoading}}" loading="{{true}}" loading-text="加载课程详情..." />
+      <block wx:elif="{{detailSession}}">
+        <view class="popup-title">{{detailSession.title}}</view>
+        <view class="kv-row">
+          <text class="kv-label">课程分类</text>
+          <view class="kv-value">
+            <dict-tag wx:if="{{detailSession.categoryCode}}" dict-code="course_category" code="{{detailSession.categoryCode}}" />
+          </view>
+        </view>
+        <view class="kv-row">
+          <text class="kv-label">上课时段</text>
+          <text class="kv-value">{{detailSession.timeRangeText}}</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-label">授课教练</text>
+          <text class="kv-value">{{detailSession.coachName || '--'}}（{{detailSession.coachSpecialty || '专业教练'}}）</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-label">上课场地</text>
+          <text class="kv-value">{{detailSession.venueName || '--'}}</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-label">席位余量</text>
+          <text class="kv-value">已报 {{detailSession.bookedCount}} / {{detailSession.capacity}}（余 {{detailSession.remainingSeats}} 席）</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-label">自助取消截止</text>
+          <text class="kv-value">{{detailSession.cancelDeadlineText}}（提前 {{detailSession.cancelCutoffMinutes}} 分钟）</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-label">课程介绍</text>
+          <text class="kv-value">{{detailSession.description || '暂无详细介绍'}}</text>
+        </view>
+        <view class="mt-24">
+          <van-button
+            type="primary"
+            color="#0f766e"
+            block
+            round
+            disabled="{{!detailSession.bookable}}"
+            bind:click="handleConfirmFromDetail"
+          >
+            {{detailSession.bookable ? '进入预约确认' : (detailSession.unavailableReason || '当前不可报名')}}
+          </van-button>
+        </view>
+      </block>
+    </view>
+  </van-popup>
+</view>

@@ -3,6 +3,14 @@
     "pages/auth/login",
     "pages/auth/role-select",
     "pages/common/profile",
+    "pages/member/home",
+    "pages/member/venue-list",
+    "pages/member/coach-list",
+    "pages/member/class-list",
+    "pages/member/booking-confirm",
+    "pages/member/my-reservations",
+    "pages/member/reservation-detail",
+    "pages/member/training-records",
     "pages/index/index"
   ],
   "window": {

@@ -1,0 +1,87 @@
+<view class="page-container page-container--bottom-bar">
+  <view class="search-wrap">
+    <van-search
+      value="{{keyword}}"
+      placeholder="搜索教练姓名或擅长领域"
+      shape="round"
+      background="transparent"
+      bind:change="onSearchChange"
+      bind:search="onSearchConfirm"
+      bind:clear="onSearchClear"
+    />
+  </view>
+
+  <scroll-view scroll-x class="date-strip" enable-flex>
+    <view
+      wx:for="{{dateList}}"
+      wx:key="date"
+      class="date-pill {{selectedDate === item.date ? 'date-pill--active' : ''}}"
+      data-date="{{item.date}}"
+      bindtap="onSelectDate"
+    >
+      <text class="date-pill-week">{{item.label}}</text>
+      <text class="date-pill-day">{{item.shortDate}}</text>
+    </view>
+  </scroll-view>
+
+  <view class="notice-box notice-box--info">
+    同一教练同一时段仅承担一项授课安排，已发布团课（即使尚无人报名）同样占用教练时段。
+  </view>
+
+  <empty-state
+    wx:if="{{loading || error || coaches.length === 0}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && coaches.length === 0}}"
+    empty-text="暂无匹配的可约教练"
+    bind:retry="loadCoachesAndSlots"
+  />
+
+  <block wx:else>
+    <view wx:for="{{coaches}}" wx:key="id" wx:for-index="cIdx" class="section-card">
+      <view class="coach-head">
+        <view class="coach-avatar">{{item.avatarChar}}</view>
+        <view class="coach-meta">
+          <view class="flex-between">
+            <text class="section-title">{{item.name}} 教练</text>
+            <dict-tag dict-code="resource_status" code="{{item.status}}" />
+          </view>
+          <view class="muted-text mt-6">擅长：{{item.specialty || '综合体能训练'}}</view>
+          <view wx:if="{{item.bio}}" class="muted-text mt-4">{{item.bio}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{item.slots.length > 0}}" class="slot-grid">
+        <view
+          wx:for="{{item.slots}}"
+          wx:key="key"
+          wx:for-item="slot"
+          wx:for-index="sIdx"
+          class="slot-cell {{!slot.available ? 'slot-cell--busy' : (selectedSlotKey === slot.key ? 'slot-cell--selected' : '')}}"
+          data-coach-index="{{cIdx}}"
+          data-slot-index="{{sIdx}}"
+          bindtap="onSelectSlot"
+        >
+          <view class="slot-time">{{slot.timeLabel}}</view>
+          <view class="slot-status">
+            {{!slot.available ? (slot.occupied ? '已排课/已约' : '不可约') : (selectedSlotKey === slot.key ? '已选' : (slot.venueName || '可约'))}}
+          </view>
+        </view>
+      </view>
+      <view wx:else class="muted-text mt-16">该教练在 {{selectedDate}} 暂无可约排班时段</view>
+    </view>
+  </block>
+
+  <view class="bottom-action-bar">
+    <van-button
+      type="primary"
+      color="#0f766e"
+      block
+      round
+      disabled="{{!selectedBooking}}"
+      bind:click="goBookingConfirm"
+    >
+      {{selectedBooking ? ('下一步：预约 ' + selectedBooking.coachName + ' ' + selectedBooking.timeLabel) : '请选择一位教练的可约时段'}}
+    </van-button>
+  </view>
+</view>

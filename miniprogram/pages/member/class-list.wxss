@@ -1,0 +1,22 @@
+.progress-wrap {
+  margin-top: 16rpx;
+}
+
+.seat-text {
+  font-size: 24rpx;
+  color: #64748b;
+}
+
+.seat-ok {
+  color: #0f766e;
+  font-weight: 700;
+}
+
+.seat-full {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.mt-10 {
+  margin-top: 10rpx;
+}

@@ -1,0 +1,129 @@
+<view class="page-container">
+  <empty-state
+    wx:if="{{loading || error || !detail}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && !detail}}"
+    empty-text="未找到该预约记录"
+    bind:retry="loadDetail"
+  />
+
+  <block wx:else>
+    <!-- 核心详情卡 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">{{detail.title}}</text>
+        <dict-tag dict-code="reservation_status" code="{{detail.status}}" />
+      </view>
+
+      <view class="kv-row">
+        <text class="kv-label">预约编号</text>
+        <text class="kv-value">{{detail.reservationNo}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">预约类型</text>
+        <view class="kv-value"><dict-tag dict-code="reservation_type" code="{{detail.reservationType}}" /></view>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">预约时段</text>
+        <text class="kv-value">{{detail.timeRangeText}}</text>
+      </view>
+      <view wx:if="{{detail.coachName}}" class="kv-row">
+        <text class="kv-label">授课教练</text>
+        <text class="kv-value">{{detail.coachName}}</text>
+      </view>
+      <view wx:if="{{detail.venueName}}" class="kv-row">
+        <text class="kv-label">预约场地</text>
+        <text class="kv-value">{{detail.venueName}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">场次状态</text>
+        <view class="kv-value"><dict-tag dict-code="session_status" code="{{detail.sessionStatus}}" /></view>
+      </view>
+      <view wx:if="{{detail.reservationType !== 'VENUE_BOOKING'}}" class="kv-row">
+        <text class="kv-label">到课状态</text>
+        <view class="kv-value"><dict-tag dict-code="attendance_status" code="{{detail.attendanceStatus}}" /></view>
+      </view>
+      <view wx:if="{{detail.reservationType !== 'VENUE_BOOKING'}}" class="kv-row">
+        <text class="kv-label">授课状态</text>
+        <view class="kv-value"><dict-tag dict-code="teaching_status" code="{{detail.teachingStatus}}" /></view>
+      </view>
+      <view wx:if="{{detail.memberRemark}}" class="kv-row">
+        <text class="kv-label">预约备注</text>
+        <text class="kv-value">{{detail.memberRemark}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">提交时间</text>
+        <text class="kv-value">{{detail.createdAtText}}</text>
+      </view>
+    </view>
+
+    <!-- 已取消信息 -->
+    <view wx:if="{{detail.status === 'CANCELLED'}}" class="section-card">
+      <view class="section-head">
+        <text class="section-title">取消记录</text>
+        <dict-tag wx:if="{{detail.cancelReasonCode}}" dict-code="cancel_reason_type" code="{{detail.cancelReasonCode}}" />
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">取消原因</text>
+        <text class="kv-value">{{detail.cancelReason || '--'}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">取消时间</text>
+        <text class="kv-value">{{detail.cancelledAtText || '--'}}</text>
+      </view>
+    </view>
+
+    <!-- 自助取消区域 -->
+    <block wx:elif="{{detail.cancellable}}">
+      <view class="notice-box">
+        自助取消截止时间：{{detail.cancelDeadlineText}}。
+        {{detail.reservationType === 'GROUP_CLASS' ? '取消团课仅释放您的 1 个名额，不影响课程正常开设。' : '取消后将同步释放该时段资源占用。'}}
+      </view>
+
+      <view class="section-card">
+        <view class="section-head">
+          <text class="section-title">选择取消原因（可选）</text>
+        </view>
+        <view class="chip-bar">
+          <view
+            wx:for="{{cancelReasons}}"
+            wx:key="itemCode"
+            class="chip-item {{selectedReasonCode === item.itemCode ? 'chip-item--active' : ''}}"
+            data-code="{{item.itemCode}}"
+            bindtap="onSelectReasonCode"
+          >{{item.itemLabel}}</view>
+        </view>
+        <input
+          class="form-input"
+          value="{{customReason}}"
+          maxlength="120"
+          placeholder="可补充具体取消说明（选填）"
+          bindinput="onCustomReasonInput"
+        />
+      </view>
+
+      <van-button
+        plain
+        type="danger"
+        block
+        round
+        loading="{{cancelling}}"
+        loading-text="正在取消..."
+        bind:click="handleCancel"
+      >
+        取消本次预约
+      </van-button>
+    </block>
+
+    <view wx:else class="notice-box notice-box--info">
+      当前预约已过自助取消截止时间（{{detail.cancelDeadlineText}}）或已进入授课/结束状态，暂不支持自助取消；如有特殊情况请联系门店管理员处理。
+    </view>
+
+    <view wx:if="{{detail.reservationType !== 'VENUE_BOOKING'}}" class="mt-24">
+      <van-button plain type="primary" color="#0f766e" block round bind:click="goTrainingRecords">
+        查看我的授课与到课记录
+      </van-button>
+    </view>
+  </block>
+</view>

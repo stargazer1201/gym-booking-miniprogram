@@ -1,0 +1,64 @@
+<view class="page-container">
+  <view class="notice-box notice-box--info">
+    仅展示本人参与的一对一与团课出勤及教练授课备注（场地自主训练不生成授课记录，团课仅展示您本人出勤结果）。
+  </view>
+
+  <view class="chip-bar">
+    <view
+      class="chip-item {{selectedType === '' ? 'chip-item--active' : ''}}"
+      data-code=""
+      bindtap="onSelectType"
+    >全部授课</view>
+    <view
+      wx:for="{{teachingTypes}}"
+      wx:key="itemCode"
+      class="chip-item {{selectedType === item.itemCode ? 'chip-item--active' : ''}}"
+      data-code="{{item.itemCode}}"
+      bindtap="onSelectType"
+    >{{item.itemLabel}}</view>
+  </view>
+
+  <empty-state
+    wx:if="{{loading || error || items.length === 0}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && items.length === 0}}"
+    empty-text="暂无授课与到课记录"
+    bind:retry="initAndLoad"
+  />
+
+  <block wx:else>
+    <view wx:for="{{items}}" wx:key="reservationId" class="section-card">
+      <view class="section-head">
+        <view class="flex-row">
+          <dict-tag dict-code="reservation_type" code="{{item.reservationType}}" />
+          <text class="record-title">{{item.title}}</text>
+        </view>
+        <dict-tag dict-code="attendance_status" code="{{item.attendanceStatus}}" />
+      </view>
+
+      <view class="muted-text mb-16">
+        {{item.timeRangeText}}
+        <text wx:if="{{item.coachName}}"> · {{item.coachName}}教练</text>
+        <text wx:if="{{item.venueName}}"> · {{item.venueName}}</text>
+      </view>
+
+      <view class="kv-row">
+        <text class="kv-label">授课完成状态</text>
+        <view class="kv-value"><dict-tag dict-code="teaching_status" code="{{item.teachingStatus}}" /></view>
+      </view>
+      <view wx:if="{{item.teachingSummary}}" class="kv-row">
+        <text class="kv-label">教练授课备注</text>
+        <text class="kv-value">{{item.teachingSummary}}</text>
+      </view>
+      <view wx:if="{{item.teachingRecordedText}}" class="kv-row">
+        <text class="kv-label">完成登记时间</text>
+        <text class="kv-value">{{item.teachingRecordedText}}</text>
+      </view>
+    </view>
+
+    <view class="load-more-tip">
+      {{loadingMore ? '正在加载更多...' : (hasMore ? '上拉加载更多' : ('共 ' + total + ' 条授课记录'))}}
+    </view>
+  </block>
+</view>

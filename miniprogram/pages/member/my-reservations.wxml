@@ -1,0 +1,83 @@
+<view class="page-container--with-tabbar">
+  <!-- 状态分栏 -->
+  <view class="seg-tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="seg-tab {{activeTab === item.key ? 'seg-tab--active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onSelectTab"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- 预约类型动态字典筛选 -->
+  <scroll-view scroll-x class="chip-scroll" enable-flex>
+    <view
+      class="chip-item {{selectedType === '' ? 'chip-item--active' : ''}}"
+      data-code=""
+      bindtap="onSelectType"
+    >全部类型</view>
+    <view
+      wx:for="{{reservationTypes}}"
+      wx:key="itemCode"
+      class="chip-item {{selectedType === item.itemCode ? 'chip-item--active' : ''}}"
+      data-code="{{item.itemCode}}"
+      bindtap="onSelectType"
+    >{{item.itemLabel}}</view>
+  </scroll-view>
+
+  <empty-state
+    wx:if="{{loading || error || items.length === 0}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{!loading && !error && items.length === 0}}"
+    empty-text="该分类下暂无预约记录"
+    bind:retry="initAndLoad"
+  />
+
+  <block wx:else>
+    <view
+      wx:for="{{items}}"
+      wx:key="id"
+      class="section-card"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="section-head">
+        <view class="flex-row">
+          <dict-tag dict-code="reservation_type" code="{{item.reservationType}}" />
+          <text class="res-title">{{item.title}}</text>
+        </view>
+        <dict-tag dict-code="reservation_status" code="{{item.status}}" />
+      </view>
+
+      <view class="muted-text">
+        {{item.timeRangeText}}
+        <text wx:if="{{item.venueName}}"> · {{item.venueName}}</text>
+        <text wx:if="{{item.coachName}}"> · {{item.coachName}}教练</text>
+      </view>
+
+      <view class="res-sub-row">
+        <text class="muted-text">单号：{{item.reservationNo}}</text>
+        <view wx:if="{{item.reservationType !== 'VENUE_BOOKING'}}" class="flex-row">
+          <dict-tag dict-code="attendance_status" code="{{item.attendanceStatus}}" />
+        </view>
+      </view>
+
+      <view class="btn-row">
+        <view class="btn-row-item">
+          <van-button plain type="primary" color="#0f766e" size="small" block round>查看详情</van-button>
+        </view>
+        <view wx:if="{{item.cancellable}}" class="btn-row-item">
+          <van-button plain type="danger" size="small" block round>去取消预约</van-button>
+        </view>
+      </view>
+    </view>
+
+    <view class="load-more-tip">
+      {{loadingMore ? '正在加载更多...' : (hasMore ? '上拉加载更多' : ('共 ' + total + ' 条记录'))}}
+    </view>
+  </block>
+
+  <role-tabbar role="MEMBER" active="reservations" />
+</view>

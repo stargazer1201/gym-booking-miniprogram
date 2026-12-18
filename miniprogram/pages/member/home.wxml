@@ -1,0 +1,107 @@
+<view class="page-container--with-tabbar">
+  <empty-state
+    wx:if="{{loading || error}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    bind:retry="loadHome"
+  />
+
+  <block wx:else>
+    <!-- 会员资格状态英雄卡 -->
+    <view class="hero-card">
+      <view class="flex-between">
+        <view class="hero-greeting">你好，{{memberProfile ? memberProfile.name : (user.nickname || '会员')}}</view>
+        <dict-tag wx:if="{{memberProfile}}" dict-code="member_status" code="{{memberProfile.effectiveStatus}}" />
+      </view>
+      <view class="hero-meta">
+        会员编号：{{memberProfile ? memberProfile.memberNo : '--'}} · 有效期至 {{memberProfile ? memberProfile.validUntil : '--'}}
+      </view>
+      <view wx:if="{{rules && rules.openTime}}" class="hero-meta">
+        营业时间 {{rules.openTime}}–{{rules.closeTime}} · 可提前 {{rules.maxAdvanceDays || 7}} 天预约 · 提前 {{rules.cancelCutoffMinutes || 120}} 分钟可取消
+      </view>
+    </view>
+
+    <!-- 冻结/停用/到期警示条 -->
+    <view wx:if="{{!isMemberActive && inactiveHint}}" class="notice-box notice-box--danger">
+      {{inactiveHint}}
+    </view>
+
+    <!-- 三类预约入口 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">选择预约类型</text>
+        <text class="muted-text">三类预约统一防冲突</text>
+      </view>
+      <view class="entry-grid">
+        <view class="entry-tile" bindtap="goVenueList">
+          <view class="entry-icon-wrap entry-icon-wrap--teal">
+            <van-icon name="hotel-o" size="44rpx" color="#0f766e" />
+          </view>
+          <dict-tag dict-code="reservation_type" code="VENUE_BOOKING" />
+          <view class="entry-desc">独立空间独占</view>
+        </view>
+        <view class="entry-tile" bindtap="goCoachList">
+          <view class="entry-icon-wrap entry-icon-wrap--orange">
+            <van-icon name="friends-o" size="44rpx" color="#b45309" />
+          </view>
+          <dict-tag dict-code="reservation_type" code="PRIVATE_TRAINING" />
+          <view class="entry-desc">单人专属指导</view>
+        </view>
+        <view class="entry-tile" bindtap="goClassList">
+          <view class="entry-icon-wrap entry-icon-wrap--blue">
+            <van-icon name="fire-o" size="44rpx" color="#1d4ed8" />
+          </view>
+          <dict-tag dict-code="reservation_type" code="GROUP_CLASS" />
+          <view class="entry-desc">多人按席报名</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 近期有效预约 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">近期预约</text>
+        <text class="section-link" bindtap="goMyReservations">查看全部 ›</text>
+      </view>
+
+      <block wx:if="{{upcomingList.length > 0}}">
+        <view
+          wx:for="{{upcomingList}}"
+          wx:key="id"
+          class="upcoming-item"
+          data-id="{{item.id}}"
+          bindtap="goReservationDetail"
+        >
+          <view class="flex-between">
+            <view class="flex-row">
+              <dict-tag dict-code="reservation_type" code="{{item.reservationType}}" />
+              <text class="upcoming-title">{{item.title}}</text>
+            </view>
+            <dict-tag dict-code="reservation_status" code="{{item.status}}" />
+          </view>
+          <view class="muted-text mt-10">
+            {{item.timeRangeText}}
+            <text wx:if="{{item.venueName}}"> · {{item.venueName}}</text>
+            <text wx:if="{{item.coachName}}"> · {{item.coachName}}教练</text>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="empty-inline">
+        <text class="muted-text">暂无待进行的预约，点击上方入口立即预约</text>
+      </view>
+    </view>
+
+    <!-- 快捷授课记录入口 -->
+    <view class="section-card">
+      <van-cell
+        title="我的授课与到课记录"
+        label="查看私教一对一与团课的到课结果及教练备注"
+        is-link
+        border="{{false}}"
+        bind:click="goTrainingRecords"
+      />
+    </view>
+  </block>
+
+  <role-tabbar role="MEMBER" active="home" />
+</view>

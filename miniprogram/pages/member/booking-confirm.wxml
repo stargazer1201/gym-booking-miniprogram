@@ -1,0 +1,91 @@
+<view class="page-container">
+  <view class="notice-box">
+    提交前请仔细核对预约对象、时段与取消规则；服务端将在事务锁内最终校验会员资格、时间冲突与剩余席位。
+  </view>
+
+  <view wx:if="{{errorMessage}}" class="notice-box notice-box--danger">
+    {{errorMessage}}
+  </view>
+
+  <view wx:if="{{draft}}" class="section-card">
+    <view class="section-head">
+      <text class="section-title">预约核对单</text>
+      <dict-tag dict-code="reservation_type" code="{{draft.reservationType}}" />
+    </view>
+
+    <view class="kv-row">
+      <text class="kv-label">预约项目</text>
+      <text class="kv-value">{{draft.title}}</text>
+    </view>
+
+    <view wx:if="{{draft.categoryCode}}" class="kv-row">
+      <text class="kv-label">课程分类</text>
+      <view class="kv-value"><dict-tag dict-code="course_category" code="{{draft.categoryCode}}" /></view>
+    </view>
+
+    <view wx:if="{{draft.venueType}}" class="kv-row">
+      <text class="kv-label">场地类型</text>
+      <view class="kv-value"><dict-tag dict-code="venue_type" code="{{draft.venueType}}" /></view>
+    </view>
+
+    <view wx:if="{{draft.coachName}}" class="kv-row">
+      <text class="kv-label">授课教练</text>
+      <text class="kv-value">{{draft.coachName}}</text>
+    </view>
+
+    <view wx:if="{{draft.venueName}}" class="kv-row">
+      <text class="kv-label">预约场地</text>
+      <text class="kv-value">{{draft.venueName}}</text>
+    </view>
+
+    <view class="kv-row">
+      <text class="kv-label">预约时段</text>
+      <text class="kv-value">{{timeRangeText}}</text>
+    </view>
+
+    <view wx:if="{{draft.reservationType === 'GROUP_CLASS'}}" class="kv-row">
+      <text class="kv-label">当前席位</text>
+      <text class="kv-value">余 {{draft.remainingSeats}} / {{draft.capacity}} 席</text>
+    </view>
+    <view wx:else class="kv-row">
+      <text class="kv-label">容量规则</text>
+      <text class="kv-value">独占容量 1</text>
+    </view>
+
+    <view class="kv-row">
+      <text class="kv-label">取消规则</text>
+      <text class="kv-value">{{cancelRuleText || '按门店取消截止规则执行'}}</text>
+    </view>
+
+    <view class="kv-row">
+      <text class="kv-label">幂等防重键</text>
+      <text class="kv-value muted-text">{{idempotencyKey}}</text>
+    </view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-head">
+      <text class="section-title">会员预约备注（选填）</text>
+    </view>
+    <textarea
+      class="form-textarea"
+      value="{{memberRemark}}"
+      maxlength="200"
+      placeholder="如有运动伤病提醒或训练目标可简要备注..."
+      bindinput="onRemarkInput"
+    />
+  </view>
+
+  <van-button
+    type="primary"
+    color="#0f766e"
+    block
+    round
+    loading="{{submitting}}"
+    loading-text="正在校验并提交..."
+    disabled="{{!draft || submitting}}"
+    bind:click="handleSubmit"
+  >
+    确认提交预约
+  </van-button>
+</view>

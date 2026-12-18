@@ -1,0 +1,12 @@
+.record-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.load-more-tip {
+  text-align: center;
+  font-size: 23rpx;
+  color: #94a3b8;
+  padding: 16rpx 0 28rpx;
+}
