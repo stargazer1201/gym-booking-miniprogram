@@ -28,7 +28,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
                             "/api/dicts/**",
                             "/api/config/booking-rules",
                             "/api/auth/wechat-login",
-                            "/api/auth/dev-login"
+                            "/api/auth/dev-login",
+                            "/api/venues",
+                            "/api/venues/**",
+                            "/api/coaches",
+                            "/api/coaches/**",
+                            "/api/class-sessions",
+                            "/api/class-sessions/**"
                     );
         }
     }

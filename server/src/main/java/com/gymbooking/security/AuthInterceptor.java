@@ -40,9 +40,11 @@ public class AuthInterceptor implements HandlerInterceptor {
             if (!user.hasRole("COACH") || user.coachProfileId() == null) {
                 throw new BusinessException(ErrorCode.FORBIDDEN, "仅教练可执行该操作");
             }
-        } else if (path.startsWith("/api/reservations")) {
+        } else if (path.startsWith("/api/reservations")
+                || path.startsWith("/api/me/reservations")
+                || path.startsWith("/api/me/training-records")) {
             if (!user.hasRole("MEMBER") || user.memberProfileId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "仅已绑定会员档案的账号可执行预约操作");
+                throw new BusinessException(ErrorCode.FORBIDDEN, "仅已绑定会员档案的账号可执行该会员操作");
             }
         }
         return true;
