@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>健身房会员预约管理微信小程序 · 全量 23 页交互式原型草稿图</title>
+  <style>
+    :root {
+      --bg-app: #eef2f6;
+      --bg-sidebar: #0f172a;
+      --bg-panel: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --brand: #0f766e;
+      --brand-light: #ccfbf1;
+      --brand-dark: #115e59;
+      --wx-bg: #f5f6f8;
+      --wx-nav: #1f2937;
+      --tag-blue-bg: #eff6ff;
+      --tag-blue-fg: #1d4ed8;
+      --tag-green-bg: #ecfdf5;
+      --tag-green-fg: #047857;
+      --tag-orange-bg: #fffbeb;
+      --tag-orange-fg: #b45309;
+      --tag-red-bg: #fef2f2;
+      --tag-red-fg: #b91c1c;
+      --tag-gray-bg: #f1f5f9;
+      --tag-gray-fg: #475569;
+      --dict-ring: #7c3aed;
+      --dict-bg: #f5f3ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* 左侧导航栏 */
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--bg-sidebar);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      border-right: 1px solid #1e293b;
+    }
+    .sidebar-header {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .sidebar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.4;
+    }
+    .sidebar-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .role-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px 14px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .role-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .role-btn:hover { background: #334155; color: #fff; }
+    .role-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+
+    .search-box {
+      padding: 10px 14px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      outline: none;
+    }
+    .search-box input::placeholder { color: #64748b; }
+
+    .page-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 20px;
+    }
+    .group-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 8px 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 2px;
+      transition: background 0.15s;
+    }
+    .nav-item:hover { background: #1e293b; color: #fff; }
+    .nav-item.active { background: #0f766e33; color: #5eead4; font-weight: 600; border: 1px solid #0f766e88; }
+    .nav-code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #1e293b;
+      color: #94a3b8;
+      min-width: 34px;
+      text-align: center;
+    }
+    .nav-item.active .nav-code { background: var(--brand); color: #fff; }
+
+    /* 主内容区 */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .topbar {
+      height: 54px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 12px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .badge-draft {
+      font-size: 11px;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .tool-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .tool-btn.dict-active { background: var(--dict-ring); border-color: var(--dict-ring); color: #fff; }
+
+    .workspace {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    /* 单屏精看布局 */
+    .focus-layout {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 28px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* 画板总览布局 */
+    .gallery-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    .gallery-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .gallery-card-head {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .gallery-card-title { font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .gallery-open-btn {
+      font-size: 11px;
+      color: var(--brand);
+      background: var(--brand-light);
+      border: none;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* 手机模拟器外框 */
+    .phone-frame {
+      width: 375px;
+      min-width: 375px;
+      min-height: 700px;
+      background: var(--wx-bg);
+      border-radius: 34px;
+      border: 10px solid #1e293b;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .gallery-layout .phone-frame {
+      width: 312px;
+      min-width: 312px;
+      min-height: 560px;
+      border-width: 7px;
+      border-radius: 26px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    }
+
+    .wx-statusbar {
+      height: 28px;
+      background: var(--wx-nav);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .wx-navbar {
+      height: 44px;
+      background: var(--wx-nav);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      position: relative;
+    }
+    .wx-nav-back {
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      min-width: 48px;
+    }
+    .wx-nav-title {
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wx-capsule {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      color: #fff;
+    }
+
+    .wx-body {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 小程序 Vant Weapp 风格原子组件 */
+    .wx-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid #edf0f5;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .wx-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .wx-muted { font-size: 11px; color: #64748b; line-height: 1.5; }
+    .wx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+    }
+    .wx-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .wx-row-label { color: #64748b; flex-shrink: 0; }
+    .wx-row-val { color: #0f172a; font-weight: 500; text-align: right; }
+
+    .wx-notice {
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .wx-notice.info { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .wx-notice.danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+    .wx-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .wx-tag.blue { background: var(--tag-blue-bg); color: var(--tag-blue-fg); }
+    .wx-tag.green { background: var(--tag-green-bg); color: var(--tag-green-fg); }
+    .wx-tag.orange { background: var(--tag-orange-bg); color: var(--tag-orange-fg); }
+    .wx-tag.red { background: var(--tag-red-bg); color: var(--tag-red-fg); }
+    .wx-tag.gray { background: var(--tag-gray-bg); color: var(--tag-gray-fg); }
+    .wx-tag.teal { background: #ccfbf1; color: #0f766e; }
+
+    .wx-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity 0.15s;
+    }
+    .wx-btn:hover { opacity: 0.9; }
+    .wx-btn.primary { background: var(--brand); color: #fff; }
+    .wx-btn.dark { background: #1f2937; color: #fff; }
+    .wx-btn.danger { background: #dc2626; color: #fff; }
+    .wx-btn.plain { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
+    .wx-btn.plain-danger { background: #fff; color: #dc2626; border: 1px solid #fca5a5; }
+    .wx-btn.disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .wx-btn.sm { width: auto; padding: 5px 10px; font-size: 11px; border-radius: 6px; }
+    .wx-btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .wx-btn-row .wx-btn { flex: 1; }
+
+    .wx-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #f8fafc;
+      font-size: 12px;
+      color: #475569;
+    }
+    .wx-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .wx-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid transparent;
+    }
+    .wx-chip.active { background: #ccfbf1; color: #0f766e; border-color: #5eead4; font-weight: 600; }
+
+    .wx-dates {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .wx-date-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 2px;
+      text-align: center;
+      font-size: 11px;
+      color: #475569;
+    }
+    .wx-date-item.active { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 600; }
+
+    .wx-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .wx-slot {
+      padding: 7px 4px;
+      border-radius: 7px;
+      text-align: center;
+      font-size: 11px;
+      border: 1px solid #d1fae5;
+      background: #ecfdf5;
+      color: #065f46;
+      cursor: pointer;
+    }
+    .wx-slot.busy { background: #f1f5f9; border-color: #e2e8f0; color: #94a3b8; text-decoration: line-through; cursor: not-allowed; }
+    .wx-slot.selected { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+
+    .wx-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .wx-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .wx-entry-tile {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .wx-entry-tile:hover { border-color: var(--brand); background: #f0fdfa; }
+    .wx-entry-icon { font-size: 18px; margin-bottom: 4px; }
+    .wx-entry-name { font-size: 12px; font-weight: 600; color: #0f172a; }
+    .wx-entry-desc { font-size: 10px; color: #64748b; margin-top: 2px; }
+
+    .wx-progress {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .wx-progress-fill { height: 100%; background: var(--brand); border-radius: 999px; }
+    .wx-progress-fill.full { background: #dc2626; }
+
+    .wx-kpi-box {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+    .wx-kpi-num { font-size: 18px; font-weight: 800; color: var(--brand); }
+    .wx-kpi-lbl { font-size: 10px; color: #64748b; margin-top: 2px; }
+
+    .wx-tabs {
+      display: flex;
+      background: #fff;
+      border-radius: 8px;
+      padding: 3px;
+      border: 1px solid #e2e8f0;
+    }
+    .wx-tab {
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      font-size: 11px;
+      border-radius: 6px;
+      color: #64748b;
+    }
+    .wx-tab.active { background: var(--brand); color: #fff; font-weight: 600; }
+
+    .wx-tabbar {
+      height: 52px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+    }
+    .wx-tabbar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 10px;
+      color: #64748b;
+      cursor: pointer;
+      gap: 2px;
+    }
+    .wx-tabbar-item.active { color: var(--brand); font-weight: 700; }
+    .wx-tabbar-dot { font-size: 14px; line-height: 1; }
+
+    /* 数据字典高亮模式 */
+    body.show-dict [data-dict] {
+      outline: 2px dashed var(--dict-ring);
+      outline-offset: 1px;
+      position: relative;
+    }
+    body.show-dict [data-dict]::after {
+      content: "字典:" attr(data-dict);
+      position: absolute;
+      top: -15px;
+      right: 0;
+      background: var(--dict-ring);
+      color: #fff;
+      font-size: 9px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      white-space: nowrap;
+      z-index: 10;
+      pointer-events: none;
+    }
+    body.show-dict .wx-chips[data-dict]::after,
+    body.show-dict .wx-tabs[data-dict]::after,
+    body.show-dict .wx-card[data-dict]::after,
+    body.show-dict .wx-card-title > :first-child [data-dict]::after,
+    body.show-dict .wx-row > :first-child [data-dict]::after {
+      right: auto;
+      left: 0;
+    }
+
+    /* 右侧批注说明面板 */
+    .spec-panel {
+      flex: 1;
+      max-width: 560px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .spec-head {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .spec-id-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .spec-title { font-size: 18px; font-weight: 700; }
+    .spec-route {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      color: var(--brand-dark);
+      background: #f0fdfa;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+    .spec-block-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .spec-list {
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .spec-list li { margin-bottom: 4px; }
+    .dict-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dict-pill {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--dict-bg);
+      color: var(--dict-ring);
+      border: 1px solid #ddd6fe;
+    }
+    .jump-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .jump-link {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+    }
+    .jump-link:hover { background: var(--brand-light); border-color: var(--brand); color: var(--brand-dark); }
+
+    .pager-bar {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    [data-goto] { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">健身房预约管理系统 · 原型草稿</div>
+      <div class="sidebar-sub">原生微信小程序 + Vant Weapp · 共 23 页</div>
+    </div>
+    <div class="role-filters" id="roleFilters">
+      <button class="role-btn active" data-role="ALL">全部 (23)</button>
+      <button class="role-btn" data-role="PUBLIC">公共 (3)</button>
+      <button class="role-btn" data-role="MEMBER">会员端 (8)</button>
+      <button class="role-btn" data-role="COACH">教练端 (4)</button>
+      <button class="role-btn" data-role="ADMIN">管理端 (8)</button>
+    </div>
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="搜索页面编号、名称或字典..." />
+    </div>
+    <div class="page-list" id="pageList"></div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span id="topbarTitle">单屏精看模式</span>
+        <span class="badge-draft">设计草稿 · 待指挥官确认</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="tool-btn active" id="btnFocus">单屏精看 + 批注</button>
+        <button class="tool-btn" id="btnGallery">画板总览（多屏）</button>
+        <button class="tool-btn" id="btnDict">显示数据字典标注</button>
+      </div>
+    </header>
+    <section class="workspace" id="workspace"></section>
+  </main>
+
+  <script src="screens-public-member.js"></script>
+  <script src="screens-coach-admin.js"></script>
+  <script>
+    (function () {
+      const SCREENS = [
+        ...(window.SCREENS_PUBLIC_MEMBER || []),
+        ...(window.SCREENS_COACH_ADMIN || [])
+      ];
+
+      const ROLE_META = {
+        PUBLIC: { label: '公共模块', color: 'gray' },
+        MEMBER: { label: '会员端', color: 'teal' },
+        COACH: { label: '教练端', color: 'blue' },
+        ADMIN: { label: '管理端', color: 'orange' }
+      };
+
+      const state = {
+        role: 'ALL',
+        search: '',
+        mode: 'focus', // 'focus' | 'gallery'
+        currentId: 'P01',
+        showDict: false
+      };
+
+      const pageListEl = document.getElementById('pageList');
+      const workspaceEl = document.getElementById('workspace');
+      const topbarTitleEl = document.getElementById('topbarTitle');
+      const searchInputEl = document.getElementById('searchInput');
+      const btnFocus = document.getElementById('btnFocus');
+      const btnGallery = document.getElementById('btnGallery');
+      const btnDict = document.getElementById('btnDict');
+
+      function getFilteredScreens() {
+        const kw = state.search.trim().toLowerCase();
+        return SCREENS.filter((s) => {
+          if (state.role !== 'ALL' && s.role !== state.role) return false;
+          if (!kw) return true;
+          const haystack = [s.id, s.name, s.route, ...(s.dicts || []), ...(s.rules || [])].join(' ').toLowerCase();
+          return haystack.includes(kw);
+        });
+      }
+
+      function renderSidebar() {
+        const list = getFilteredScreens();
+        const groups = ['PUBLIC', 'MEMBER', 'COACH', 'ADMIN'];
+        let html = '';
+        groups.forEach((g) => {
+          const items = list.filter((s) => s.role === g);
+          if (!items.length) return;
+          html += `<div class="group-label">${ROLE_META[g].label}（${items.length}）</div>`;
+          items.forEach((s) => {
+            const active = state.mode === 'focus' && s.id === state.currentId ? 'active' : '';
+            html += `
+              <div class="nav-item ${active}" data-select="${s.id}">
+                <span class="nav-code">${s.id}</span>
+                <span>${s.name}</span>
+              </div>
+            `;
+          });
+        });
+        pageListEl.innerHTML = html || '<div style="padding:14px;color:#64748b;font-size:12px;">未匹配到页面</div>';
+      }
+
+      function renderPhone(screen) {
+        const tabbarHtml = screen.tabbar
+          ? `<div class="wx-tabbar">${screen.tabbar
+              .map(
+                (t) => `<div class="wx-tabbar-item ${t.active ? 'active' : ''}" data-goto="${t.goto || ''}">
+                  <span class="wx-tabbar-dot">${t.icon}</span>
+                  <span>${t.label}</span>
+                </div>`
+              )
+              .join('')}</div>`
+          : '';
+
+        return `
+          <div class="phone-frame">
+            <div class="wx-statusbar">
+              <span>9:41</span>
+              <span>5G · 100%</span>
+            </div>
+            <div class="wx-navbar">
+              <div class="wx-nav-back" ${screen.backTo ? `data-goto="${screen.backTo}"` : ''}>${screen.backTo ? '‹ 返回' : ''}</div>
+              <div class="wx-nav-title">${screen.navTitle || screen.name}</div>
+              <div class="wx-capsule">••• | ◎</div>
+            </div>
+            <div class="wx-body">${screen.bodyHtml}</div>
+            ${tabbarHtml}
+          </div>
+        `;
+      }
+
+      function renderWorkspace() {
+        const filtered = getFilteredScreens();
+
+        if (state.mode === 'gallery') {
+          topbarTitleEl.textContent = `画板总览模式（当前显示 ${filtered.length} / ${SCREENS.length} 页）`;
+          workspaceEl.innerHTML = `
+            <div class="gallery-layout">
+              ${filtered
+                .map(
+                  (s) => `
+                <div class="gallery-card">
+                  <div class="gallery-card-head">
+                    <div class="gallery-card-title">${s.id} · ${s.name}</div>
+                    <button class="gallery-open-btn" data-open-focus="${s.id}">精看与批注</button>
+                  </div>
+                  ${renderPhone(s)}
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          `;
+          return;
+        }
+
+        let current = SCREENS.find((s) => s.id === state.currentId) || filtered[0] || SCREENS[0];
+        if (!current) return;
+        state.currentId = current.id;
+        const idx = SCREENS.findIndex((s) => s.id === current.id);
+        const prev = idx > 0 ? SCREENS[idx - 1] : null;
+        const next = idx < SCREENS.length - 1 ? SCREENS[idx + 1] : null;
+        const rm = ROLE_META[current.role];
+
+        topbarTitleEl.textContent = `单屏精看 · ${current.id} ${current.name}（${idx + 1}/${SCREENS.length}）`;
+
+        const dictHtml = (current.dicts && current.dicts.length)
+          ? `<div class="dict-pills">${current.dicts.map((d) => `<span class="dict-pill">${d}</span>`).join('')}</div>`
+          : '<div class="wx-muted">本页无额外业务字典依赖</div>';
+
+        const jumpsHtml = (current.links && current.links.length)
+          ? `<div class="jump-links">${current.links
+              .map((l) => `<button class="jump-link" data-goto="${l.id}">→ ${l.id} ${l.label}</button>`)
+              .join('')}</div>`
+          : '<div class="wx-muted">无下级跳转页</div>';
+
+        workspaceEl.innerHTML = `
+          <div class="focus-layout">
+            ${renderPhone(current)}
+            <div class="spec-panel">
+              <div class="spec-head">
+                <div class="spec-id-row">
+                  <span class="wx-tag ${rm.color}">${rm.label}</span>
+                  <span class="wx-tag gray">${current.id}</span>
+                </div>
+                <div class="spec-title">${current.name}</div>
+                <div class="spec-route">${current.route}</div>
+              </div>
+
+              <div>
+                <div class="spec-block-title">页面定位与权限</div>
+                <div style="font-size:13px;color:#334155;line-height:1.6;">${current.summary}</div>
+              </div>
+
+              <div>
+                <div class="spec-block-title">核心业务规则与交互要点</div>
+                <ul class="spec-list">${current.rules.map((r) => `<li>${r}</li>`).join('')}</ul>
+              </div>
+
+              <div>
+                <div class="spec-block-title">关联数据字典（统一字典管理，非硬编码）</div>
+                ${dictHtml}
+              </div>
+
+              <div>
+                <div class="spec-block-title">关联跳转页面（也可直接点击左侧手机内按钮）</div>
+                ${jumpsHtml}
+              </div>
+
+              <div class="pager-bar">
+                <button class="tool-btn" ${prev ? `data-goto="${prev.id}"` : 'disabled'}>${prev ? `← 上一页：${prev.id}` : '已是第一页'}</button>
+                <button class="tool-btn" ${next ? `data-goto="${next.id}"` : 'disabled'}>${next ? `下一页：${next.id} →` : '已是最后一页'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        document.body.classList.toggle('show-dict', state.showDict);
+        btnFocus.classList.toggle('active', state.mode === 'focus');
+        btnGallery.classList.toggle('active', state.mode === 'gallery');
+        btnDict.classList.toggle('dict-active', state.showDict);
+        btnDict.textContent = state.showDict ? '隐藏数据字典标注' : '显示数据字典标注';
+        renderSidebar();
+        renderWorkspace();
+      }
+
+      document.getElementById('roleFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.role-btn');
+        if (!btn) return;
+        state.role = btn.dataset.role;
+        document.querySelectorAll('.role-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        const filtered = getFilteredScreens();
+        if (filtered.length && !filtered.some((s) => s.id === state.currentId)) {
+          state.currentId = filtered[0].id;
+        }
+        renderAll();
+      });
+
+      searchInputEl.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderAll();
+      });
+
+      pageListEl.addEventListener('click', (e) => {
+        const item = e.target.closest('[data-select]');
+        if (!item) return;
+        state.currentId = item.dataset.select;
+        state.mode = 'focus';
+        renderAll();
+      });
+
+      workspaceEl.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-open-focus]');
+        if (openBtn) {
+          state.currentId = openBtn.dataset.openFocus;
+          state.mode = 'focus';
+          renderAll();
+          return;
+        }
+        const gotoEl = e.target.closest('[data-goto]');
+        if (gotoEl && gotoEl.dataset.goto) {
+          state.currentId = gotoEl.dataset.goto;
+          state.mode = 'focus';
+          state.role = 'ALL';
+          document.querySelectorAll('.role-btn').forEach((b) => b.classList.toggle('active', b.dataset.role === 'ALL'));
+          renderAll();
+        }
+      });
+
+      btnFocus.addEventListener('click', () => { state.mode = 'focus'; renderAll(); });
+      btnGallery.addEventListener('click', () => { state.mode = 'gallery'; renderAll(); });
+      btnDict.addEventListener('click', () => { state.showDict = !state.showDict; renderAll(); });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

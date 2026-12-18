@@ -1,0 +1,9 @@
+{
+  "name": "gym-booking-miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "健身房会员预约管理微信小程序前端",
+  "dependencies": {
+    "@vant/weapp": "^1.11.7"
+  }
+}

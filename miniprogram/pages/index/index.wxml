@@ -1,0 +1,45 @@
+<view class="page-container">
+  <van-notice-bar
+    left-icon="info-o"
+    text="当前为阶段 1 工程骨架，用于验证小程序、Vant Weapp 与后端健康检查链路。"
+  />
+
+  <view class="section-card header-card">
+    <view class="section-title">健身房会员预约管理系统</view>
+    <view class="muted-text">
+      技术方案：原生微信小程序 + Vant Weapp + Spring Boot / Spring MVC + MySQL
+    </view>
+    <view class="role-tags">
+      <van-tag type="primary" plain>会员端（待接入）</van-tag>
+      <van-tag type="success" plain>教练端（待接入）</van-tag>
+      <van-tag type="warning" plain>管理端（待接入）</van-tag>
+    </view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-title">后端健康检查</view>
+    <van-cell-group inset="{{false}}" border="{{false}}">
+      <van-cell title="后端地址" value="{{apiBaseUrl}}" />
+      <van-cell title="服务状态" value="{{serviceStatusText}}" />
+      <van-cell title="数据库状态" value="{{databaseStatusText}}" />
+      <van-cell title="门店时区" value="{{timezoneText}}" />
+      <van-cell title="服务端时间" value="{{serverTimeText}}" />
+    </van-cell-group>
+
+    <view wx:if="{{errorMessage}}" class="error-box">
+      {{errorMessage}}
+    </view>
+
+    <view class="action-row">
+      <van-button
+        type="primary"
+        block
+        loading="{{loading}}"
+        loading-text="正在请求后端..."
+        bind:click="handleCheckHealth"
+      >
+        检查后端连接（GET /api/health）
+      </van-button>
+    </view>
+  </view>
+</view>

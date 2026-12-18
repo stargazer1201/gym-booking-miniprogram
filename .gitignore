@@ -1,0 +1,51 @@
+# Java & Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# Logs
+*.log
+logs/
+
+# Local secrets & environment overrides (never commit credentials)
+.env
+.env.local
+.env.*.local
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
+*.pem
+*.key
+*.p12
+
+# Node.js & WeChat Mini Program
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+miniprogram/miniprogram_npm/
+miniprogram_npm/
+project.private.config.json
+
+# VS Code (keep shared workspace recommendations if added)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# JetBrains / Other IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
