@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -158,7 +159,7 @@ public class CoachTeachingService {
 
     // ==================== 教练端：逐名到课登记 ====================
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> markAttendance(AuthUser current, Long reservationId, String attendanceStatus) {
         Long coachId = requireBoundCoachId(current);
         String targetStatus = attendanceStatus == null ? "" : attendanceStatus.trim().toUpperCase();
@@ -236,7 +237,7 @@ public class CoachTeachingService {
 
     // ==================== 教练端：授课完成登记 ====================
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> completeTeaching(AuthUser current, Long sessionId, String summary) {
         Long coachId = requireBoundCoachId(current);
         if (summary != null && summary.length() > 500) {

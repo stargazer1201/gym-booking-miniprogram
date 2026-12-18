@@ -59,5 +59,36 @@ class DatabaseInitIntegrationTest {
         assertThat(configCount).isGreaterThanOrEqualTo(7);
         assertThat(memberCount).isGreaterThanOrEqualTo(6);
         assertThat(venueCount).isGreaterThanOrEqualTo(3);
+
+        // 校验全库核心一致性：不存在 booked_count 与实际 ACTIVE 预约数不符的场次，不存在超卖
+        Integer oversellCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM booking_session WHERE booked_count > capacity OR booked_count < 0",
+                Integer.class
+        );
+        Integer mismatchBookedCount = jdbcTemplate.queryForObject(
+                """
+                SELECT COUNT(*) FROM booking_session bs
+                WHERE bs.booked_count <> (
+                    SELECT COUNT(*) FROM reservation r WHERE r.session_id = bs.id AND r.status = 'ACTIVE'
+                )
+                """,
+                Integer.class
+        );
+        assertThat(oversellCount).isZero();
+        assertThat(mismatchBookedCount).isZero();
+
+        List<String> coreTables = List.of(
+                "sys_dict_type", "sys_dict_item", "store_config",
+                "sys_user", "sys_user_role", "member_profile", "coach_profile",
+                "venue", "coach_available_slot", "venue_open_slot", "course_template",
+                "booking_session", "resource_occupancy", "reservation",
+                "idempotency_record", "teaching_record", "audit_log"
+        );
+        StringBuilder snapshot = new StringBuilder("DB_VERIFY_SNAPSHOT:");
+        for (String table : coreTables) {
+            Integer cnt = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM " + table, Integer.class);
+            snapshot.append(" ").append(table).append("=").append(cnt);
+        }
+        System.out.println(snapshot);
     }
 }

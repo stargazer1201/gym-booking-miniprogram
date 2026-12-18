@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -199,7 +200,7 @@ public class AdminOperationService {
 
     // ==================== 管理端：受控取消单条预约 ====================
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> adminCancelReservation(Long reservationId, String reasonCode, String reason) {
         if (reason == null || reason.isBlank()) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "管理员取消预约必须填写取消原因");
@@ -321,7 +322,7 @@ public class AdminOperationService {
 
     // ==================== 管理端：到课记录异常更正 ====================
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> correctAttendance(Long reservationId, String attendanceStatus, String reason) {
         if (reason == null || reason.isBlank()) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "更正到课状态必须填写更正原因");
@@ -392,7 +393,7 @@ public class AdminOperationService {
 
     // ==================== 管理端：授课记录异常更正 ====================
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> correctTeachingRecord(Long sessionId, String teachingStatus, String summary, String reason) {
         if (reason == null || reason.isBlank()) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "更正授课记录必须填写更正原因");

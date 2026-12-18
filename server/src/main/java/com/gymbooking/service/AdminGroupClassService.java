@@ -18,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -186,7 +187,7 @@ public class AdminGroupClassService {
         );
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> createGroupSession(
             Long courseTemplateId,
             String title,
@@ -282,12 +283,12 @@ public class AdminGroupClassService {
         return getGroupSessionById(sessionId);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> publishGroupSession(Long sessionId) {
         return publishGroupSessionInternal(sessionId);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> cancelGroupSession(Long sessionId, String reasonCode, String reason) {
         if (reason == null || reason.isBlank()) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "整场取消必须填写取消原因");

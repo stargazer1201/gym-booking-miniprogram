@@ -26,6 +26,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -52,7 +53,7 @@ public class ReservationService {
 
     // ==================== 统一提交预约 ====================
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> createReservation(
             AuthUser current,
             String reservationType,
@@ -193,7 +194,7 @@ public class ReservationService {
 
     // ==================== 会员自助取消 ====================
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> cancelMyReservation(
             AuthUser current,
             Long reservationId,
