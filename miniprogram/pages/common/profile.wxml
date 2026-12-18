@@ -1,0 +1,164 @@
+<view class="page-container--with-tabbar">
+  <empty-state
+    wx:if="{{loading || error}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    bind:retry="loadProfile"
+  />
+
+  <block wx:else>
+    <!-- 顶部身份摘要卡 -->
+    <view class="section-card profile-head">
+      <view class="profile-avatar">{{avatarChar}}</view>
+      <view class="profile-info">
+        <view class="profile-name-row">
+          <text class="profile-name">{{user.nickname || '微信用户'}}</text>
+          <dict-tag wx:for="{{roles}}" wx:key="*this" dict-code="role_type" code="{{item}}" />
+        </view>
+        <view class="muted-text mt-8">
+          账号状态：<dict-tag dict-code="resource_status" code="{{user.status}}" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 会员档案信息（只读） -->
+    <view wx:if="{{user.memberProfile}}" class="section-card">
+      <view class="section-head">
+        <text class="section-title">会员档案与资格</text>
+        <dict-tag dict-code="member_status" code="{{user.memberProfile.effectiveStatus}}" />
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">会员姓名</text>
+        <text class="kv-value">{{user.memberProfile.name}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">会员编号</text>
+        <text class="kv-value">{{user.memberProfile.memberNo}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">有效期至</text>
+        <text class="kv-value">{{user.memberProfile.validUntil}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">资格说明</text>
+        <text class="kv-value muted-text">资格与有效期由门店管理员统一维护</text>
+      </view>
+    </view>
+
+    <!-- 教练档案信息（只读） -->
+    <view wx:if="{{user.coachProfile}}" class="section-card">
+      <view class="section-head">
+        <text class="section-title">教练档案</text>
+        <dict-tag dict-code="resource_status" code="{{user.coachProfile.status}}" />
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">教练姓名</text>
+        <text class="kv-value">{{user.coachProfile.name}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">教练编号</text>
+        <text class="kv-value">{{user.coachProfile.coachNo}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">专长领域</text>
+        <text class="kv-value">{{user.coachProfile.specialty || '--'}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-label">个人简介</text>
+        <text class="kv-value">{{user.coachProfile.bio || '--'}}</text>
+      </view>
+    </view>
+
+    <!-- 联系方式与功能入口 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">基础资料与常用入口</text>
+      </view>
+      <van-cell-group border="{{false}}">
+        <van-cell title="联系电话" value="{{user.phone || '未填写'}}" is-link bind:click="openEditPopup" />
+        <van-cell title="编辑本人昵称与电话" is-link bind:click="openEditPopup" />
+        <van-cell
+          wx:if="{{hasMemberRole}}"
+          title="我的授课与到课记录"
+          label="仅展示本人一对一与团课出勤和教练备注"
+          is-link
+          bind:click="goTrainingRecords"
+        />
+        <van-cell
+          wx:if="{{hasCoachRole}}"
+          title="我的历史授课记录"
+          is-link
+          bind:click="goCoachHistory"
+        />
+        <van-cell
+          wx:if="{{multiRole}}"
+          title="切换登录身份工作台"
+          label="当前账号拥有多个授权角色"
+          is-link
+          bind:click="goRoleSelect"
+        />
+        <van-cell
+          title="输入一次性绑定码关联其他档案"
+          is-link
+          bind:click="openBindPopup"
+        />
+        <van-cell
+          title="后端服务健康检查"
+          is-link
+          bind:click="goHealthCheck"
+        />
+      </van-cell-group>
+    </view>
+
+    <view class="mt-24">
+      <van-button plain type="danger" block round bind:click="handleLogout">
+        退出登录
+      </van-button>
+    </view>
+  </block>
+
+  <!-- 编辑个人资料弹窗 -->
+  <van-popup show="{{showEditPopup}}" position="bottom" round bind:close="closeEditPopup">
+    <view class="popup-sheet">
+      <view class="popup-title">编辑允许修改的个人资料</view>
+      <view class="form-field">
+        <text class="form-label">显示昵称 *</text>
+        <input class="form-input" value="{{editNickname}}" maxlength="32" placeholder="请输入昵称" bindinput="onEditNicknameInput" />
+      </view>
+      <view class="form-field">
+        <text class="form-label">联系电话</text>
+        <input class="form-input" value="{{editPhone}}" maxlength="20" placeholder="请输入联系电话" bindinput="onEditPhoneInput" />
+      </view>
+      <view class="btn-row">
+        <view class="btn-row-item">
+          <van-button plain block round bind:click="closeEditPopup">取消</van-button>
+        </view>
+        <view class="btn-row-item">
+          <van-button type="primary" color="#0f766e" block round loading="{{saveLoading}}" bind:click="handleSaveProfile">保存</van-button>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+
+  <!-- 补充绑定码弹窗 -->
+  <van-popup show="{{showBindPopup}}" position="bottom" round bind:close="closeBindPopup">
+    <view class="popup-sheet">
+      <view class="popup-title">输入一次性绑定码</view>
+      <view class="muted-text mb-16">输入管理员签发的绑定码可为当前账号关联对应会员、教练或管理员身份。</view>
+      <view class="form-field">
+        <input class="form-input" value="{{bindCode}}" maxlength="32" placeholder="请输入绑定码" bindinput="onBindCodeInput" />
+      </view>
+      <view class="btn-row">
+        <view class="btn-row-item">
+          <van-button plain block round bind:click="closeBindPopup">取消</van-button>
+        </view>
+        <view class="btn-row-item">
+          <van-button type="primary" color="#0f766e" block round loading="{{bindLoading}}" bind:click="handleBindMoreProfile">确认绑定</van-button>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+
+  <role-tabbar wx:if="{{activeRole !== 'ADMIN'}}" role="{{activeRole}}" active="profile" />
+  <role-tabbar wx:else role="ADMIN" active="dashboard" />
+</view>

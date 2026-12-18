@@ -1,0 +1,35 @@
+<view class="page-container">
+  <empty-state
+    wx:if="{{loading || error}}"
+    loading="{{loading}}"
+    error="{{error}}"
+    bind:retry="loadData"
+  />
+
+  <block wx:else>
+    <view class="notice-box notice-box--info">
+      当前账号（{{user.nickname || '微信用户'}}）经服务端核验拥有以下授权角色，请选择要进入的工作台（单角色账号将自动直达）。
+    </view>
+
+    <view
+      wx:for="{{roleCards}}"
+      wx:key="code"
+      class="section-card role-card {{activeRole === item.code ? 'role-card--active' : ''}}"
+      data-role="{{item.code}}"
+      bindtap="handleSelectRole"
+    >
+      <view class="section-head">
+        <text class="section-title">{{item.title}}</text>
+        <dict-tag dict-code="role_type" code="{{item.code}}" />
+      </view>
+      <view class="muted-text">{{item.desc}}</view>
+      <view class="role-card-action">点击进入 ›</view>
+    </view>
+
+    <view class="mt-24">
+      <van-button plain type="danger" block round bind:click="handleLogout">
+        退出当前账号
+      </van-button>
+    </view>
+  </block>
+</view>

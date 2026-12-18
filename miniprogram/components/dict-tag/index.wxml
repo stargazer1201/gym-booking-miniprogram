@@ -1,0 +1,7 @@
+<van-tag
+  size="{{size}}"
+  plain="{{plain}}"
+  color="{{bgColor}}"
+  text-color="{{textColor}}"
+  custom-class="dict-tag-custom"
+>{{label}}</van-tag>

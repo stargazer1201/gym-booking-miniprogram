@@ -1,0 +1,16 @@
+.role-card {
+  transition: border-color 0.15s;
+}
+
+.role-card--active {
+  border-color: #0f766e;
+  background-color: #f0fdfa;
+}
+
+.role-card-action {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #0f766e;
+  text-align: right;
+}

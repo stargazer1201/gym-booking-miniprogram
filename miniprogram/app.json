@@ -1,5 +1,8 @@
 {
   "pages": [
+    "pages/auth/login",
+    "pages/auth/role-select",
+    "pages/common/profile",
     "pages/index/index"
   ],
   "window": {
@@ -14,7 +17,19 @@
     "van-cell": "@vant/weapp/cell/index",
     "van-cell-group": "@vant/weapp/cell-group/index",
     "van-tag": "@vant/weapp/tag/index",
-    "van-notice-bar": "@vant/weapp/notice-bar/index"
+    "van-notice-bar": "@vant/weapp/notice-bar/index",
+    "van-field": "@vant/weapp/field/index",
+    "van-popup": "@vant/weapp/popup/index",
+    "van-empty": "@vant/weapp/empty/index",
+    "van-loading": "@vant/weapp/loading/index",
+    "van-icon": "@vant/weapp/icon/index",
+    "van-search": "@vant/weapp/search/index",
+    "van-progress": "@vant/weapp/progress/index",
+    "van-switch": "@vant/weapp/switch/index",
+    "van-divider": "@vant/weapp/divider/index",
+    "dict-tag": "/components/dict-tag/index",
+    "role-tabbar": "/components/role-tabbar/index",
+    "empty-state": "/components/empty-state/index"
   },
   "sitemapLocation": "sitemap.json"
 }

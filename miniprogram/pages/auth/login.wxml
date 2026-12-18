@@ -1,0 +1,110 @@
+<view class="page-container">
+  <view wx:if="{{checkingSession}}" class="section-card">
+    <empty-state loading="{{true}}" loading-text="正在校验登录会话..." />
+  </view>
+
+  <block wx:else>
+    <!-- 品牌登录主卡 -->
+    <view class="section-card login-brand-card">
+      <view class="brand-logo">GYM</view>
+      <view class="brand-title">健身房会员预约管理</view>
+      <view class="muted-text mt-8">单门店一体化场地 · 私教一对一 · 团课预约系统</view>
+
+      <view wx:if="{{loggedInUser && needBinding}}" class="notice-box notice-box--info mt-24 text-left">
+        已登录账号：{{loggedInUser.nickname || '微信用户'}}（尚未绑定门店档案），请在下方输入管理员发放的一次性绑定码。
+      </view>
+
+      <view class="mt-24">
+        <van-button
+          wx:if="{{!loggedInUser}}"
+          type="primary"
+          color="#0f766e"
+          block
+          round
+          loading="{{loginLoading}}"
+          loading-text="正在登录..."
+          bind:click="handleWechatLogin"
+        >
+          微信一键登录
+        </van-button>
+        <van-button
+          wx:else
+          plain
+          type="default"
+          size="small"
+          round
+          bind:click="handleSwitchAccount"
+        >
+          切换其他账号重新登录
+        </van-button>
+      </view>
+    </view>
+
+    <view wx:if="{{errorMessage}}" class="notice-box notice-box--danger">
+      {{errorMessage}}
+    </view>
+
+    <!-- 一次性绑定码关联档案 -->
+    <view class="section-card">
+      <view class="section-head">
+        <text class="section-title">首次使用 · 安全绑定档案</text>
+        <dict-tag dict-code="audit_action" code="BIND_PROFILE" fallback="服务端授信" />
+      </view>
+      <view class="muted-text mb-16">
+        所有角色身份（会员 / 教练 / 初始管理员）均由服务端校验一次性绑定码授权，严禁前端自选权限。
+      </view>
+
+      <view class="form-field">
+        <input
+          class="form-input"
+          value="{{bindingCode}}"
+          placeholder="请输入绑定码（如 M-DEMO01 / ADM-INIT01）"
+          maxlength="32"
+          bindinput="onBindingCodeInput"
+        />
+      </view>
+
+      <van-button
+        plain
+        type="primary"
+        color="#0f766e"
+        block
+        round
+        loading="{{bindLoading}}"
+        loading-text="核验中..."
+        bind:click="handleBindProfile"
+      >
+        核验绑定码并进入
+      </van-button>
+    </view>
+
+    <!-- dev 环境演示快捷登录 -->
+    <view wx:if="{{enableDevLogin}}" class="section-card dev-card">
+      <view class="section-head">
+        <text class="section-title">本地开发演示入口（仅 dev 生效）</text>
+        <van-tag type="primary" plain>DEV</van-tag>
+      </view>
+      <view class="muted-text mb-16">
+        点击下方预设虚构账号可直接调用 POST /api/auth/dev-login 体验三端闭环；生产环境后端自动禁用此接口。
+      </view>
+      <view class="dev-grid">
+        <view
+          wx:for="{{devAccounts}}"
+          wx:key="openid"
+          class="dev-account-btn"
+          data-openid="{{item.openid}}"
+          data-nickname="{{item.nickname}}"
+          bindtap="handleDevLogin"
+        >
+          <text class="dev-account-name">{{item.label}}</text>
+          <dict-tag wx:if="{{item.tag}}" dict-code="role_type" code="{{item.tag}}" size="medium" />
+          <van-tag wx:else plain>待绑定</van-tag>
+        </view>
+      </view>
+    </view>
+
+    <view class="login-footer">
+      <text class="footer-link" bindtap="goHealthCheck">检查后端服务与数据库连通性 ›</text>
+    </view>
+  </block>
+</view>

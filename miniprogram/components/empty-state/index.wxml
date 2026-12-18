@@ -1,0 +1,11 @@
+<view wx:if="{{loading}}" class="state-box">
+  <van-loading size="44rpx" color="#0f766e" vertical>{{loadingText}}</van-loading>
+</view>
+<view wx:elif="{{error}}" class="state-box">
+  <van-empty image="network" description="{{error}}">
+    <van-button round type="primary" color="#0f766e" size="small" bind:click="onRetry">重新加载</van-button>
+  </van-empty>
+</view>
+<view wx:elif="{{empty}}" class="state-box">
+  <van-empty description="{{emptyText}}" />
+</view>

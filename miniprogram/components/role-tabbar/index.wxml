@@ -1,0 +1,17 @@
+<view class="role-tabbar">
+  <view
+    wx:for="{{tabs}}"
+    wx:key="key"
+    class="role-tabbar-item {{item.key === active ? 'role-tabbar-item--active' : ''}}"
+    data-key="{{item.key}}"
+    data-url="{{item.url}}"
+    bindtap="onTapItem"
+  >
+    <van-icon
+      name="{{item.icon}}"
+      size="40rpx"
+      color="{{item.key === active ? '#0f766e' : '#64748b'}}"
+    />
+    <text class="role-tabbar-label">{{item.label}}</text>
+  </view>
+</view>

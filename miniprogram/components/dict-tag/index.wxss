@@ -1,0 +1,6 @@
+.dict-tag-custom {
+  font-weight: 600 !important;
+  border-radius: 8rpx !important;
+  padding: 4rpx 14rpx !important;
+  line-height: 1.4 !important;
+}
