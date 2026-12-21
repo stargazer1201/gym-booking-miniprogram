@@ -94,10 +94,9 @@ function request(options) {
   } = options;
 
   const upperMethod = String(method).toUpperCase();
-  const effectiveLockKey = lockKey || (upperMethod !== 'GET' ? `${upperMethod}:${url}` : '');
   const useLock = Boolean(lockKey);
 
-  if (useLock && pendingLocks.has(effectiveLockKey)) {
+  if (useLock && pendingLocks.has(lockKey)) {
     return Promise.reject({
       code: 'DUPLICATE_SUBMIT',
       message: '操作处理中，请勿重复点击'
@@ -105,7 +104,7 @@ function request(options) {
   }
 
   if (useLock) {
-    pendingLocks.add(effectiveLockKey);
+    pendingLocks.add(lockKey);
   }
   if (showLoading) {
     wx.showLoading({ title: loadingText, mask: true });
@@ -124,10 +123,9 @@ function request(options) {
   const fullUrl = `${apiBaseUrl}${url}${query}`;
 
   return new Promise((resolve, reject) => {
-    wx.request({
+    const reqOptions = {
       url: fullUrl,
       method: upperMethod,
-      data,
       header: mergedHeader,
       timeout,
       success(res) {
@@ -181,13 +179,17 @@ function request(options) {
       },
       complete() {
         if (useLock) {
-          pendingLocks.delete(effectiveLockKey);
+          pendingLocks.delete(lockKey);
         }
         if (showLoading) {
           wx.hideLoading();
         }
       }
-    });
+    };
+    if (data !== undefined) {
+      reqOptions.data = data;
+    }
+    wx.request(reqOptions);
   });
 }
 

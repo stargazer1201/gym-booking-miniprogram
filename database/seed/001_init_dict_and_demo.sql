@@ -205,6 +205,19 @@ SELECT 1, 'GROUP_CLASS', 1, '燃脂搏击操（高阶）', 1, 3,
        10, 0, 'PUBLISHED', 'PENDING', 1
 WHERE NOT EXISTS (SELECT 1 FROM booking_session WHERE id = 1);
 
+-- 跨天幂等保鲜：若演示团课 1 尚无报名且已早于明天，自动滚动到明天 19:00-20:00
+UPDATE booking_session
+SET start_time = TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '19:00:00'),
+    end_time = TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '20:00:00')
+WHERE id = 1 AND session_status = 'PUBLISHED' AND booked_count = 0 AND teaching_status = 'PENDING'
+  AND DATE(start_time) < DATE_ADD(CURDATE(), INTERVAL 1 DAY);
+
+UPDATE resource_occupancy ro
+JOIN booking_session bs ON bs.id = ro.session_id
+SET ro.start_time = bs.start_time, ro.end_time = bs.end_time
+WHERE ro.session_id = 1 AND ro.status = 'ACTIVE'
+  AND (ro.start_time <> bs.start_time OR ro.end_time <> bs.end_time);
+
 INSERT INTO resource_occupancy (session_id, resource_type, resource_id, start_time, end_time, status)
 SELECT 1, 'COACH', 1,
        TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '19:00:00'),
@@ -231,6 +244,19 @@ SELECT 2, 'GROUP_CLASS', 2, '核心普拉提塑形', 2, 2,
        TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '21:00:00'),
        8, 0, 'PUBLISHED', 'PENDING', 1
 WHERE NOT EXISTS (SELECT 1 FROM booking_session WHERE id = 2);
+
+-- 跨天幂等保鲜：若演示团课 2 尚无报名且已早于后天，自动滚动到后天 20:00-21:00
+UPDATE booking_session
+SET start_time = TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '20:00:00'),
+    end_time = TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '21:00:00')
+WHERE id = 2 AND session_status = 'PUBLISHED' AND booked_count = 0 AND teaching_status = 'PENDING'
+  AND DATE(start_time) < DATE_ADD(CURDATE(), INTERVAL 2 DAY);
+
+UPDATE resource_occupancy ro
+JOIN booking_session bs ON bs.id = ro.session_id
+SET ro.start_time = bs.start_time, ro.end_time = bs.end_time
+WHERE ro.session_id = 2 AND ro.status = 'ACTIVE'
+  AND (ro.start_time <> bs.start_time OR ro.end_time <> bs.end_time);
 
 INSERT INTO resource_occupancy (session_id, resource_type, resource_id, start_time, end_time, status)
 SELECT 2, 'COACH', 2,

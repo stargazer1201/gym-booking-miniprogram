@@ -16,7 +16,14 @@ Page({
   },
 
   onLoad() {
+    this._initialized = false;
     this.initPage();
+  },
+
+  onShow() {
+    if (this._initialized) {
+      this.loadCoachesAndSlots();
+    }
   },
 
   onPullDownRefresh() {
@@ -40,6 +47,7 @@ Page({
         const dateList = buildDateStrip(maxDays + 1);
         const defaultDate = dateList.length > 1 ? dateList[1].date : getOffsetDateStr(0);
         this.setData({ dateList, selectedDate: defaultDate });
+        this._initialized = true;
         return this.loadCoachesAndSlots();
       })
       .catch((err) => {

@@ -2,9 +2,43 @@ const api = require('./api');
 
 const DICT_STORAGE_KEY = 'gym_booking_dicts_cache';
 
+const TAG_STYLE_PALETTE = {
+  primary: { bg: '#eff6ff', fg: '#1d4ed8', border: '#bfdbfe' },
+  success: { bg: '#ecfdf5', fg: '#047857', border: '#a7f3d0' },
+  warning: { bg: '#fffbeb', fg: '#b45309', border: '#fde68a' },
+  danger: { bg: '#fef2f2', fg: '#b91c1c', border: '#fecaca' },
+  default: { bg: '#f1f5f9', fg: '#475569', border: '#e2e8f0' }
+};
+
 let memoryDicts = null;
 let inflightPromise = null;
 let version = 0;
+const listeners = new Set();
+
+function notifyListeners() {
+  listeners.forEach((fn) => {
+    try {
+      fn(version);
+    } catch (err) {
+      // ignore subscriber errors
+    }
+  });
+}
+
+function subscribe(listener) {
+  if (typeof listener === 'function') {
+    listeners.add(listener);
+  }
+}
+
+function unsubscribe(listener) {
+  listeners.delete(listener);
+}
+
+function getTagPalette(tagStyle) {
+  const key = tagStyle ? String(tagStyle).toLowerCase() : 'default';
+  return TAG_STYLE_PALETTE[key] || TAG_STYLE_PALETTE.default;
+}
 
 function readCachedDicts() {
   if (memoryDicts) {
@@ -45,6 +79,7 @@ function loadDicts(force = false) {
       } catch (err) {
         // ignore storage errors
       }
+      notifyListeners();
       return grouped;
     })
     .catch((err) => {
@@ -111,6 +146,10 @@ function getDictVersion() {
 }
 
 module.exports = {
+  TAG_STYLE_PALETTE,
+  getTagPalette,
+  subscribe,
+  unsubscribe,
   loadDicts,
   refreshDicts,
   getDictItems,

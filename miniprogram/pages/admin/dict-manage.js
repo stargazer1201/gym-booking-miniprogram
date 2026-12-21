@@ -87,7 +87,14 @@ Page({
     api.admin
       .listDictItems(dictCode)
       .then((res) => {
-        this.setData({ items: (res && res.data) || [], itemsLoading: false });
+        const list = ((res && res.data) || []).map((item) => {
+          const palette = dictService.getTagPalette(item.tagStyle);
+          return Object.assign({}, item, {
+            previewBg: palette.bg,
+            previewFg: palette.fg
+          });
+        });
+        this.setData({ items: list, itemsLoading: false });
       })
       .catch((err) => {
         this.setData({ itemsLoading: false });

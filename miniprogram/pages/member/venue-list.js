@@ -17,7 +17,14 @@ Page({
   },
 
   onLoad() {
+    this._initialized = false;
     this.initPage();
+  },
+
+  onShow() {
+    if (this._initialized) {
+      this.loadVenuesAndSlots();
+    }
   },
 
   onPullDownRefresh() {
@@ -47,6 +54,7 @@ Page({
           dateList,
           selectedDate: defaultDate
         });
+        this._initialized = true;
         return this.loadVenuesAndSlots();
       })
       .catch((err) => {

@@ -60,7 +60,7 @@
         <view wx:for="{{items}}" wx:key="id" class="dict-item-row">
           <view class="dict-item-main">
             <view class="flex-row">
-              <van-tag type="{{item.tagStyle === 'default' ? 'primary' : item.tagStyle}}" plain="{{item.tagStyle === 'default'}}">
+              <van-tag color="{{item.previewBg}}" text-color="{{item.previewFg}}">
                 {{item.itemLabel}}
               </van-tag>
               <dict-tag dict-code="resource_status" code="{{item.status}}" />

@@ -159,7 +159,7 @@ Page({
 
     const payload = {
       name: coachForm.name.trim(),
-      phone: (coachForm.phone || '').trim() || undefined,
+      phone: (coachForm.phone || '').trim(),
       specialty: (coachForm.specialty || '').trim(),
       bio: (coachForm.bio || '').trim(),
       status: coachForm.status

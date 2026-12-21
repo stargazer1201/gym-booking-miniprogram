@@ -11,5 +11,10 @@ app:
   wechat:
     app-id: "<请填写微信小程序AppID或测试号AppID>"
     app-secret: "<仅保存在本地服务端配置，勿写入小程序代码或Git>"
-  auth:
-    dev-mock-login-enabled: true
+  # 仅首次建表或需要重新导入演示数据时可临时设为 true，平时建议保持 false
+  db:
+    run-init-scripts: false
+
+# 提示：本地开发如需启用 P01 的 dev 模拟登录入口，请使用
+# mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# （生产环境切勿激活 dev profile）

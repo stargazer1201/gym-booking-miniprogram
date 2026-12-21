@@ -1,13 +1,5 @@
 const dictService = require('../../services/dict');
 
-const STYLE_MAP = {
-  primary: { bg: '#eff6ff', fg: '#1d4ed8', border: '#bfdbfe' },
-  success: { bg: '#ecfdf5', fg: '#047857', border: '#a7f3d0' },
-  warning: { bg: '#fffbeb', fg: '#b45309', border: '#fde68a' },
-  danger: { bg: '#fef2f2', fg: '#b91c1c', border: '#fecaca' },
-  default: { bg: '#f1f5f9', fg: '#475569', border: '#e2e8f0' }
-};
-
 Component({
   properties: {
     dictCode: {
@@ -51,6 +43,10 @@ Component({
 
   lifetimes: {
     attached() {
+      this._onDictUpdated = () => {
+        this.syncDictDisplay();
+      };
+      dictService.subscribe(this._onDictUpdated);
       this.syncDictDisplay();
       dictService
         .loadDicts()
@@ -58,6 +54,12 @@ Component({
           this.syncDictDisplay();
         })
         .catch(() => {});
+    },
+    detached() {
+      if (this._onDictUpdated) {
+        dictService.unsubscribe(this._onDictUpdated);
+        this._onDictUpdated = null;
+      }
     }
   },
 
@@ -65,17 +67,18 @@ Component({
     syncDictDisplay() {
       const { dictCode, code, fallback } = this.data;
       if (!code) {
+        const defPalette = dictService.getTagPalette('default');
         this.setData({
           label: fallback || '--',
           tagStyle: 'default',
-          bgColor: STYLE_MAP.default.bg,
-          textColor: STYLE_MAP.default.fg
+          bgColor: defPalette.bg,
+          textColor: defPalette.fg
         });
         return;
       }
       const label = dictService.getDictLabel(dictCode, code, fallback || code);
       const tagStyle = dictService.getDictTagStyle(dictCode, code);
-      const palette = STYLE_MAP[tagStyle] || STYLE_MAP.default;
+      const palette = dictService.getTagPalette(tagStyle);
       this.setData({
         label,
         tagStyle,

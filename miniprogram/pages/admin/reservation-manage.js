@@ -189,12 +189,12 @@ Page({
   openCancelPopup(e) {
     const item = this.data.items[e.currentTarget.dataset.index];
     if (!item) return;
-    const defaultCode = this.data.cancelReasons.length ? this.data.cancelReasons[0].itemCode : '';
+    const defaultItem = this.data.cancelReasons.length ? this.data.cancelReasons[0] : null;
     this.setData({
       showCancelPopup: true,
       targetRes: item,
-      cancelReasonCode: defaultCode,
-      cancelReason: ''
+      cancelReasonCode: defaultItem ? defaultItem.itemCode : '',
+      cancelReason: defaultItem ? defaultItem.itemLabel : ''
     });
   },
 
@@ -203,7 +203,17 @@ Page({
   },
 
   onSelectCancelCode(e) {
-    this.setData({ cancelReasonCode: e.currentTarget.dataset.code });
+    const code = e.currentTarget.dataset.code;
+    const prevLabel = this.data.cancelReasonCode
+      ? dictService.getDictLabel('cancel_reason_type', this.data.cancelReasonCode, '')
+      : '';
+    const nextLabel = dictService.getDictLabel('cancel_reason_type', code, '');
+    const currentText = (this.data.cancelReason || '').trim();
+    const patch = { cancelReasonCode: code };
+    if (!currentText || currentText === prevLabel) {
+      patch.cancelReason = nextLabel;
+    }
+    this.setData(patch);
   },
 
   onCancelReasonInput(e) {
@@ -213,7 +223,11 @@ Page({
   handleConfirmAdminCancel() {
     const { targetRes, cancelReasonCode, cancelReason, submitting } = this.data;
     if (!targetRes || submitting) return;
-    if (!cancelReason.trim()) {
+    const fallbackLabel = cancelReasonCode
+      ? dictService.getDictLabel('cancel_reason_type', cancelReasonCode, '')
+      : '';
+    const finalReason = (cancelReason || '').trim() || fallbackLabel;
+    if (!finalReason) {
       wx.showToast({ title: '受控取消必须填写操作原因', icon: 'none' });
       return;
     }
@@ -222,7 +236,7 @@ Page({
     api.admin
       .cancelReservation(targetRes.id, {
         reasonCode: cancelReasonCode || undefined,
-        reason: cancelReason.trim()
+        reason: finalReason
       })
       .then(() => {
         this.setData({ showCancelPopup: false });

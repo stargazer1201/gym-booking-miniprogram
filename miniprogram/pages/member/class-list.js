@@ -18,7 +18,14 @@ Page({
   },
 
   onLoad() {
+    this._initialized = false;
     this.initPage();
+  },
+
+  onShow() {
+    if (this._initialized) {
+      this.loadSessions();
+    }
   },
 
   onPullDownRefresh() {
@@ -42,6 +49,7 @@ Page({
         const dateList = [{ date: '', label: '全部', shortDate: '近期' }].concat(buildDateStrip(maxDays + 1));
         const categories = dictService.getDictItems('course_category');
         this.setData({ categories, dateList, selectedDate: '' });
+        this._initialized = true;
         return this.loadSessions();
       })
       .catch((err) => {

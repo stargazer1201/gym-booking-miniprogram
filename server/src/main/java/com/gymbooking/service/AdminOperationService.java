@@ -252,6 +252,9 @@ public class AdminOperationService {
         if ("FINISHED".equals(session.get("session_status")) || "COMPLETED".equals(session.get("teaching_status"))) {
             throw new BusinessException(ErrorCode.CONFLICT, "已结束或已完成授课的预约不可取消");
         }
+        if (!"UNRECORDED".equals(res.get("attendance_status"))) {
+            throw new BusinessException(ErrorCode.CONFLICT, "该预约已登记到课状态，不可直接取消，请先更正到课记录");
+        }
 
         AuthUser operator = AuthContext.getOrNull();
         Long operatorId = operator != null ? operator.userId() : null;

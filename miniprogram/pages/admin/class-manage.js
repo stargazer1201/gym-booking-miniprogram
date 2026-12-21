@@ -327,12 +327,14 @@ Page({
     const { index } = e.currentTarget.dataset;
     const s = this.data.sessions[index];
     if (!s) return;
-    const defaultCode = this.data.cancelReasons.length ? this.data.cancelReasons[this.data.cancelReasons.length - 1].itemCode : '';
+    const defaultItem = this.data.cancelReasons.length
+      ? this.data.cancelReasons[this.data.cancelReasons.length - 1]
+      : null;
     this.setData({
       showCancelPopup: true,
       cancellingSession: s,
-      cancelReasonCode: defaultCode,
-      cancelReasonText: ''
+      cancelReasonCode: defaultItem ? defaultItem.itemCode : '',
+      cancelReasonText: defaultItem ? defaultItem.itemLabel : ''
     });
   },
 
@@ -342,7 +344,16 @@ Page({
 
   onSelectCancelCode(e) {
     const { code } = e.currentTarget.dataset;
-    this.setData({ cancelReasonCode: code });
+    const prevLabel = this.data.cancelReasonCode
+      ? dictService.getDictLabel('cancel_reason_type', this.data.cancelReasonCode, '')
+      : '';
+    const nextLabel = dictService.getDictLabel('cancel_reason_type', code, '');
+    const currentText = (this.data.cancelReasonText || '').trim();
+    const patch = { cancelReasonCode: code };
+    if (!currentText || currentText === prevLabel) {
+      patch.cancelReasonText = nextLabel;
+    }
+    this.setData(patch);
   },
 
   onCancelReasonInput(e) {
@@ -352,7 +363,10 @@ Page({
   handleConfirmCancelSession() {
     const { cancellingSession, cancelReasonCode, cancelReasonText, cancelling } = this.data;
     if (!cancellingSession || cancelling) return;
-    const reason = (cancelReasonText || '').trim();
+    const fallbackLabel = cancelReasonCode
+      ? dictService.getDictLabel('cancel_reason_type', cancelReasonCode, '')
+      : '';
+    const reason = (cancelReasonText || '').trim() || fallbackLabel;
     if (!reason) {
       wx.showToast({ title: '整场取消必须填写具体取消原因', icon: 'none' });
       return;

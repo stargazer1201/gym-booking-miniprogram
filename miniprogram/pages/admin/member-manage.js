@@ -191,7 +191,7 @@ Page({
     const payload = {
       name: form.name.trim(),
       gender: form.gender,
-      phone: (form.phone || '').trim() || undefined,
+      phone: (form.phone || '').trim(),
       status: form.status,
       validUntil: form.validUntil,
       remark: (form.remark || '').trim()

@@ -15,7 +15,10 @@ function formatServerTime(isoText) {
   if (match) {
     return `${match[1]} ${match[2]}`;
   }
-  const date = new Date(isoText);
+  let date = new Date(isoText);
+  if (Number.isNaN(date.getTime())) {
+    date = new Date(isoText.replace(/-/g, '/'));
+  }
   if (Number.isNaN(date.getTime())) {
     return isoText;
   }

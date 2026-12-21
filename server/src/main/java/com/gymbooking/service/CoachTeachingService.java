@@ -205,7 +205,8 @@ public class CoachTeachingService {
         if (!coachId.equals(target.get("coachId"))) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "无权登记其他教练负责课程的学员到课状态");
         }
-        if (!"ACTIVE".equals(target.get("reservationStatus")) || !"PUBLISHED".equals(target.get("sessionStatus")) && !"FINISHED".equals(target.get("sessionStatus"))) {
+        if (!"ACTIVE".equals(target.get("reservationStatus"))
+                || (!"PUBLISHED".equals(target.get("sessionStatus")) && !"FINISHED".equals(target.get("sessionStatus")))) {
             throw new BusinessException(ErrorCode.CONFLICT, "预约或场次已取消/未发布，不可登记到课");
         }
 

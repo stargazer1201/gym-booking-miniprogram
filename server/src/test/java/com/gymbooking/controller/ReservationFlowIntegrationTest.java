@@ -56,6 +56,7 @@ class ReservationFlowIntegrationTest {
     @Test
     void publicCatalogShouldDeductActualOccupancyAndHideSensitiveFields() throws Exception {
         LocalDate tomorrow = LocalDate.now().plusDays(1);
+        ensureTomorrowDemoBaseline(tomorrow);
 
         // 1. 公开场地列表与时段：明天 19:00-20:00 操房 A (id=3) 已被演示团课占用
         mockMvc.perform(get("/api/venues"))
@@ -390,6 +391,52 @@ class ReservationFlowIntegrationTest {
             jdbcTemplate.update("DELETE FROM coach_profile WHERE id = ?", coachId);
             jdbcTemplate.update("DELETE FROM venue WHERE id IN (?, ?)", venueId, venue2Id);
         }
+    }
+
+    private void ensureTomorrowDemoBaseline(LocalDate tomorrow) {
+        java.sql.Date sqlDate = java.sql.Date.valueOf(tomorrow);
+        jdbcTemplate.update(
+                """
+                INSERT INTO venue_open_slot (venue_id, slot_date, start_time, end_time, status)
+                SELECT 3, ?, ?, ?, 'ENABLED'
+                WHERE NOT EXISTS (SELECT 1 FROM venue_open_slot WHERE venue_id = 3 AND slot_date = ?)
+                """,
+                sqlDate,
+                java.sql.Timestamp.valueOf(tomorrow.atTime(9, 0)),
+                java.sql.Timestamp.valueOf(tomorrow.atTime(21, 0)),
+                sqlDate
+        );
+        jdbcTemplate.update(
+                """
+                INSERT INTO coach_available_slot (coach_id, slot_date, start_time, end_time, venue_id, status)
+                SELECT 1, ?, ?, ?, NULL, 'ENABLED'
+                WHERE NOT EXISTS (SELECT 1 FROM coach_available_slot WHERE coach_id = 1 AND slot_date = ?)
+                """,
+                sqlDate,
+                java.sql.Timestamp.valueOf(tomorrow.atTime(14, 0)),
+                java.sql.Timestamp.valueOf(tomorrow.atTime(21, 0)),
+                sqlDate
+        );
+        java.sql.Timestamp classStart = java.sql.Timestamp.valueOf(tomorrow.atTime(19, 0));
+        java.sql.Timestamp classEnd = java.sql.Timestamp.valueOf(tomorrow.atTime(20, 0));
+        jdbcTemplate.update(
+                """
+                UPDATE booking_session
+                SET start_time = ?, end_time = ?
+                WHERE id = 1 AND session_status = 'PUBLISHED' AND booked_count = 0 AND teaching_status = 'PENDING'
+                  AND DATE(start_time) < ?
+                """,
+                classStart, classEnd, sqlDate
+        );
+        jdbcTemplate.update(
+                """
+                UPDATE resource_occupancy ro
+                JOIN booking_session bs ON bs.id = ro.session_id
+                SET ro.start_time = bs.start_time, ro.end_time = bs.end_time
+                WHERE ro.session_id = 1 AND ro.status = 'ACTIVE'
+                  AND (ro.start_time <> bs.start_time OR ro.end_time <> bs.end_time)
+                """
+        );
     }
 
     private JsonNode findSlotByStart(JsonNode slots, String expectedStart) {

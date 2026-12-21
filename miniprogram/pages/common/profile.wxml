@@ -160,5 +160,5 @@
   </van-popup>
 
   <role-tabbar wx:if="{{activeRole !== 'ADMIN'}}" role="{{activeRole}}" active="profile" />
-  <role-tabbar wx:else role="ADMIN" active="dashboard" />
+  <role-tabbar wx:else role="ADMIN" active="" />
 </view>
